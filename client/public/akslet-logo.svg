@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 42 608 310" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">AKSLET symbol</title>
+  <defs>
+    <linearGradient id="mark-blue" x1="82" y1="54" x2="350" y2="344" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#04dff7" />
+      <stop offset=".5" stop-color="#087fff" />
+      <stop offset="1" stop-color="#173df7" />
+    </linearGradient>
+    <linearGradient id="mark-cyan" x1="186" y1="336" x2="510" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#05d5fa" />
+      <stop offset=".58" stop-color="#087dff" />
+      <stop offset="1" stop-color="#0876f3" />
+    </linearGradient>
+    <linearGradient id="mark-purple" x1="436" y1="205" x2="570" y2="344" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4b11f4" />
+      <stop offset="1" stop-color="#d52cff" />
+    </linearGradient>
+    <filter id="mark-glow" x="-8%" y="-14%" width="116%" height="128%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.02 0 0 0 0 0.43 0 0 0 0 1 0 0 0 .36 0" result="glow" />
+      <feMerge><feMergeNode in="glow" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#mark-glow)" stroke-linejoin="round">
+    <path d="M32 338 258 66Q268 54 284 54h52q13 0 22 10l67 75-54 48-57-61-181 212H32Z" fill="url(#mark-blue)" />
+    <path d="m176 338 75-82q10-11 25-11h59q15 0 26-11L483 101q9-9 22-9h94L395 282q-29 28-62 45-18 10-39 11H176Z" fill="url(#mark-cyan)" />
+    <path d="m426 213 47-42 146 167H507L426 213Z" fill="url(#mark-purple)" />
+  </g>
+</svg>

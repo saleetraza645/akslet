@@ -1,0 +1,41 @@
+import { z } from 'zod';
+
+export const contactSchema = z.object({
+  name: z.string().trim().min(2, 'Please enter your name.').max(100),
+  email: z.string().trim().email('Please enter a valid email address.').max(254),
+  type: z.string().trim().min(1).max(120),
+  message: z.string().trim().min(10, 'Add a few details so we can respond usefully.').max(5000),
+  answers: z.record(z.string(), z.string().max(2000)).default({}),
+});
+
+export type ContactInput = z.infer<typeof contactSchema>;
+
+export const suggestionSchema = z.object({
+  name: z.string().trim().max(100).optional().default(''),
+  email: z.string().trim().email('Please enter a valid email address.').max(254),
+  message: z.string().trim().min(10, 'Please share a little more detail.').max(5000, 'Suggestions must be 5000 characters or fewer.'),
+});
+
+export type SuggestionInput = z.infer<typeof suggestionSchema>;
+
+export async function sendContactRequest(input: ContactInput): Promise<void> {
+  const response = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+    credentials: 'include',
+  });
+  const result: { message?: string } = await response.json();
+  if (!response.ok) throw new Error(result.message ?? 'Your message could not be sent. Please try again.');
+}
+
+export async function sendSuggestion(input: SuggestionInput): Promise<void> {
+  const response = await fetch('/api/suggestions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+    credentials: 'include',
+  });
+  const result: { message?: string } = await response.json();
+  if (!response.ok) throw new Error(result.message ?? 'Your suggestion could not be sent. Please try again.');
+}
