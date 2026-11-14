@@ -10,6 +10,12 @@ import { adminMediaRouter, siteMediaRouter } from './routes/siteMedia.js';
 import { suggestionsRouter } from './routes/suggestions.js';
 
 export const app = express();
+const allowedClientOrigins = new Set(
+  (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+);
 const databaseStates: Record<number, string> = {
   0: 'disconnected',
   1: 'connected',
@@ -19,7 +25,10 @@ const databaseStates: Record<number, string> = {
 
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173', credentials: true }));
+app.use(cors({
+  origin: (origin, callback) => callback(null, !origin || allowedClientOrigins.has(origin)),
+  credentials: true,
+}));
 app.use(express.json({ limit: '1mb' }));
 app.use('/api/contact', rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false }));
 app.use('/api/suggestions', rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false }));
@@ -29,6 +38,14 @@ app.get('/api/health', (_request, response) => {
 });
 app.use('/api/site-content', siteContentRouter);
 app.use('/api/site-media', siteMediaRouter);
+app.use('/api/admin', (request, response, next) => {
+  const origin = request.get('Origin');
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) && origin && !allowedClientOrigins.has(origin)) {
+    response.status(403).json({ message: 'This website origin is not allowed to manage site content.' });
+    return;
+  }
+  next();
+});
 app.use('/api/admin/media', adminMediaRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/contact', contactRouter);

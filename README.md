@@ -36,7 +36,7 @@ Contact submissions are validated on both client and server, rate limited, and e
 
 ## Frontend Deployment
 
-The production client sends API requests to `https://akslet.onrender.com` by default. To use another API host, set `VITE_API_URL` in the frontend hosting provider's build environment to the API origin only (for example, `https://api.example.com`), without `/api` or `/api/health`. Also set the backend's `CLIENT_ORIGIN` to the exact frontend origin so credentialed API requests are allowed. The admin session cookie is `SameSite=Strict`, so hosting the frontend and API on different sites can prevent admin sign-in; use same-site custom domains or a same-origin proxy for the admin panel.
+The production client sends API requests to `https://akslet.onrender.com` by default. To use another API host, set `VITE_API_URL` in the frontend hosting provider's build environment to the API origin only (for example, `https://api.example.com`), without `/api` or `/api/health`. Set the backend's `CLIENT_ORIGIN` to a comma-separated list of exact frontend origins (for example, `https://akslet.com,https://aksletfrontend.netlify.app`) so each deployed frontend can make credentialed API requests. Production admin cookies use `SameSite=None; Secure` to support the separate frontend and API domains; admin write requests are restricted to the configured frontend origins. For strongest browser compatibility, a same-site custom domain or same-origin API proxy is recommended.
 
 ## Search Visibility
 
