@@ -217,7 +217,8 @@ export function AdminPage() {
           const result = await readAdminResponse(contentResponse, 'Could not load website content.');
           if (result.content) setContent(normalizeSiteContent(result.content));
         } else {
-          setNotice({ kind: 'info', text: 'MongoDB is not connected. Defaults are shown; changes cannot be saved yet.' });
+          const result = await readAdminResponse(contentResponse, 'Could not load website content.');
+          setNotice({ kind: 'error', text: result.message ?? `Could not load website content (HTTP ${contentResponse.status}).` });
         }
       })
       .catch(() => undefined)
@@ -243,7 +244,8 @@ export function AdminPage() {
         if (saved.content) setContent(normalizeSiteContent(saved.content));
         setNotice({ kind: 'success', text: saved.content ? 'Saved website content loaded.' : 'Connected. Your edits will be saved to the site.' });
       } else {
-        setNotice({ kind: 'info', text: 'MongoDB is not connected. Defaults are shown; changes cannot be saved yet.' });
+        const saved = await readAdminResponse(contentResponse, 'Could not load website content.');
+        setNotice({ kind: 'error', text: saved.message ?? `Could not load website content (HTTP ${contentResponse.status}).` });
       }
     } catch (error) {
       setNotice({ kind: 'error', text: getAdminError(error, 'Login failed.') });
