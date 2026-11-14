@@ -1,5 +1,18 @@
 import { z } from 'zod';
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? 'https://akslet.onrender.com' : '')
+).replace(/\/+$/, '');
+
+export function apiUrl(path: string): string {
+  return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+export function apiAssetUrl(url: string): string {
+  return url.startsWith('/api/') ? apiUrl(url) : url;
+}
+
 export const contactSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your name.').max(100),
   email: z.string().trim().email('Please enter a valid email address.').max(254),
@@ -19,7 +32,7 @@ export const suggestionSchema = z.object({
 export type SuggestionInput = z.infer<typeof suggestionSchema>;
 
 export async function sendContactRequest(input: ContactInput): Promise<void> {
-  const response = await fetch('/api/contact', {
+  const response = await fetch(apiUrl('/api/contact'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
@@ -30,7 +43,7 @@ export async function sendContactRequest(input: ContactInput): Promise<void> {
 }
 
 export async function sendSuggestion(input: SuggestionInput): Promise<void> {
-  const response = await fetch('/api/suggestions', {
+  const response = await fetch(apiUrl('/api/suggestions'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),

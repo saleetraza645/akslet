@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
 import { POLICY_SLUGS, type PolicySlug } from './content/policyContent';
+import { apiAssetUrl, apiUrl } from './lib/api';
 
 const siteUrl = 'https://aksletfrontend.netlify.app';
 
@@ -22,7 +23,7 @@ export function PolicyPage({ slug }: { slug: string }) {
 
   useEffect(() => {
     let mounted = true;
-    fetch('/api/site-content').then(async (response) => {
+    fetch(apiUrl('/api/site-content')).then(async (response) => {
       if (!response.ok) return;
       const result = await response.json() as { content?: unknown };
       if (mounted && result.content) setContent(normalizeSiteContent(result.content));
@@ -48,7 +49,7 @@ export function PolicyPage({ slug }: { slug: string }) {
   }, [content.brand.name, policy, slug]);
 
   const logo = <Link className="logo" to="/home" aria-label={`${content.brand.name} home`}>
-    {content.brand.logoUrl && <img className="site-logo-image" src={content.brand.logoUrl} alt="" />}
+    {content.brand.logoUrl && <img className="site-logo-image" src={apiAssetUrl(content.brand.logoUrl)} alt="" />}
     <span>{content.brand.name}</span>
   </Link>;
 

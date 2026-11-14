@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronRight, Eye, EyeOff, Layers3, LoaderCircle, LogOut, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
+import { apiAssetUrl, apiUrl } from './lib/api';
 import './admin.css';
 
 type EditorValue = string | number | boolean | null | EditorValue[] | { [key: string]: EditorValue };
@@ -29,7 +30,7 @@ async function readAdminResponse(response: Response, fallbackMessage: string): P
 
 function getAdminError(error: unknown, fallbackMessage: string): string {
   if (error instanceof TypeError && /fetch/i.test(error.message)) {
-    return 'Could not reach the admin API. Start both apps with “npm run dev” and open the panel at http://localhost:5173/razaadmin.';
+    return 'Could not reach the admin API. Check the backend URL and make sure the API server is running.';
   }
   return error instanceof Error ? error.message : fallbackMessage;
 }
@@ -108,7 +109,7 @@ function SiteImageEditor({ value, onChange, label, helpText }: { value: string; 
     try {
       const formData = new FormData();
       formData.append('file', file);
-      const response = await fetch('/api/admin/media/upload', { method: 'POST', credentials: 'include', body: formData });
+      const response = await fetch(apiUrl('/api/admin/media/upload'), { method: 'POST', credentials: 'include', body: formData });
       const result = await readAdminResponse(response, 'Image upload failed.');
       if (!response.ok || !result.url) throw new Error(result.message ?? 'Image upload failed.');
       onChange(result.url);
@@ -124,7 +125,7 @@ function SiteImageEditor({ value, onChange, label, helpText }: { value: string; 
     <label className={`editor-upload-button ${uploading ? 'is-uploading' : ''}`}><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadImage(file); event.currentTarget.value = ''; }} /><span>{uploading ? 'Uploading image…' : 'Choose image from device'}</span><small>JPG, PNG, WebP, GIF · up to 5 MB</small></label>
     <p className="editor-image-help">{helpText}</p>
     {uploadError && <p className="editor-image-error" role="alert">{uploadError}</p>}
-    {value && <img className="editor-image-preview" src={value} alt={`${label} preview`} onError={(event) => { event.currentTarget.hidden = true; }} />}
+    {value && <img className="editor-image-preview" src={apiAssetUrl(value)} alt={`${label} preview`} onError={(event) => { event.currentTarget.hidden = true; }} />}
   </div>;
 }
 
@@ -177,7 +178,7 @@ function EditorNode({ label, value, path, onChange }: { label: string; value: Ed
     {longText
       ? <textarea value={text} rows={Math.min(7, Math.max(3, Math.ceil(text.length / 80)))} onChange={(event) => onChange(path, event.target.value)} />
       : <input type={label.toLowerCase().includes('url') ? 'url' : 'text'} value={text} onChange={(event) => onChange(path, event.target.value)} />}
-    {label === 'imageUrl' && text && <img className="editor-image-preview" src={text} alt="Project preview" onError={(event) => { event.currentTarget.hidden = true; }} />}
+    {label === 'imageUrl' && text && <img className="editor-image-preview" src={apiAssetUrl(text)} alt="Project preview" onError={(event) => { event.currentTarget.hidden = true; }} />}
   </label>;
 }
 
@@ -205,12 +206,12 @@ export function AdminPage() {
 
   useEffect(() => {
     let mounted = true;
-    fetch('/api/admin/session', { credentials: 'include' })
+    fetch(apiUrl('/api/admin/session'), { credentials: 'include' })
       .then(async (response) => {
         if (!response.ok) return;
         if (!mounted) return;
         setAuthenticated(true);
-        const contentResponse = await fetch('/api/admin/content', { credentials: 'include' });
+        const contentResponse = await fetch(apiUrl('/api/admin/content'), { credentials: 'include' });
         if (!mounted) return;
         if (contentResponse.ok) {
           const result = await readAdminResponse(contentResponse, 'Could not load website content.');
@@ -228,7 +229,7 @@ export function AdminPage() {
     event.preventDefault();
     setNotice({ kind: 'info', text: '' });
     try {
-      const response = await fetch('/api/admin/login', {
+      const response = await fetch(apiUrl('/api/admin/login'), {
         method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
@@ -236,7 +237,7 @@ export function AdminPage() {
       if (!response.ok) throw new Error(result.message ?? 'Login failed.');
       setAuthenticated(true);
       setPassword('');
-      const contentResponse = await fetch('/api/admin/content', { credentials: 'include' });
+      const contentResponse = await fetch(apiUrl('/api/admin/content'), { credentials: 'include' });
       if (contentResponse.ok) {
         const saved = await readAdminResponse(contentResponse, 'Could not load website content.');
         if (saved.content) setContent(normalizeSiteContent(saved.content));
@@ -253,7 +254,7 @@ export function AdminPage() {
     setSaving(true);
     setNotice({ kind: 'info', text: '' });
     try {
-      const response = await fetch('/api/admin/content', {
+      const response = await fetch(apiUrl('/api/admin/content'), {
         method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(content),
       });
       const result = await readAdminResponse(response, 'Changes could not be saved.');
@@ -267,7 +268,7 @@ export function AdminPage() {
   }
 
   async function logout() {
-    await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' }).catch(() => undefined);
+    await fetch(apiUrl('/api/admin/logout'), { method: 'POST', credentials: 'include' }).catch(() => undefined);
     setAuthenticated(false);
   }
 

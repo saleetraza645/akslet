@@ -34,6 +34,10 @@ Visitors can send a suggestion from `/suggestions`. Suggestions are emailed to `
 
 Contact submissions are validated on both client and server, rate limited, and emailed to the contact email configured in the admin panel; when MongoDB is connected, a copy is also stored. Configure `CLIENT_ORIGIN`, `NODE_ENV=production`, and `SMTP_SECURE=true` where appropriate before production use.
 
+## Frontend Deployment
+
+The production client sends API requests to `https://akslet.onrender.com` by default. To use another API host, set `VITE_API_URL` in the frontend hosting provider's build environment to the API origin only (for example, `https://api.example.com`), without `/api` or `/api/health`. Also set the backend's `CLIENT_ORIGIN` to the exact frontend origin so credentialed API requests are allowed. The admin session cookie is `SameSite=Strict`, so hosting the frontend and API on different sites can prevent admin sign-in; use same-site custom domains or a same-origin proxy for the admin panel.
+
 ## Search Visibility
 
 The public homepage includes a canonical URL, editable title/description metadata, Open Graph/Twitter tags, Organization/WebSite JSON-LD, `robots.txt`, and `sitemap.xml`. After deploying to `https://akslet.com`, verify the domain in Google Search Console and submit `https://akslet.com/sitemap.xml`. If the production domain changes, update the canonical and sitemap URLs consistently before launch. Rankings depend on useful original content, competition, links, and site performance; metadata alone cannot guarantee a position.

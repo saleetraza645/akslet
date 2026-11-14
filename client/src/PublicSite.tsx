@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { LucideIcon } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { DEFAULT_SITE_CONTENT, FEATURED_TECHNOLOGIES, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
-import { contactSchema, sendContactRequest, sendSuggestion, suggestionSchema, type ContactInput } from './lib/api';
+import { apiAssetUrl, apiUrl, contactSchema, sendContactRequest, sendSuggestion, suggestionSchema, type ContactInput } from './lib/api';
 
 const serviceIcons: Record<string, LucideIcon> = { Code2, Smartphone, Zap, Cloud, Layers3, ArrowUpRight, Building2, Workflow, BadgeCheck };
 const socialIcons: Record<string, LucideIcon> = { Facebook, Github, Globe, Instagram, Linkedin, Youtube };
@@ -73,7 +73,7 @@ function BrandMark() {
 }
 
 function getBrandImageUrl(name: string, logoUrl: string): string {
-  return logoUrl || (name === 'AKSLET' ? '/akslet-brand-logo.png' : '');
+  return apiAssetUrl(logoUrl) || (name === 'AKSLET' ? '/akslet-brand-logo.png' : '');
 }
 
 function Logo({ name, logoUrl }: { name: string; logoUrl: string }) {
@@ -522,7 +522,7 @@ function SuggestionForm({ content }: { content: SiteContent }) {
 function ProjectArtwork({ project }: { project: SiteContent['projects']['items'][number] }) {
   const [imageUnavailable, setImageUnavailable] = useState(false);
   useEffect(() => setImageUnavailable(false), [project.imageUrl]);
-  if (project.imageUrl && !imageUnavailable) return <img className="project-image" src={project.imageUrl} alt={project.title} loading="lazy" onError={() => setImageUnavailable(true)} />;
+  if (project.imageUrl && !imageUnavailable) return <img className="project-image" src={apiAssetUrl(project.imageUrl)} alt={project.title} loading="lazy" onError={() => setImageUnavailable(true)} />;
   if (project.kind === 'mobile') return <div className="mock-phone"><div className="phone-notch" /><div className="phone-title" /><div className="phone-row" /><div className="phone-row short" /><div className="phone-row" /><div className="phone-action" /></div>;
   if (project.kind === 'network') return <div className="mock-network"><span /><span /><span /><span /><span /><b><MessageSquareText size={22} /></b></div>;
   return <div className="mock-dashboard"><div className="mock-sidebar"><i /><i /><i /><i /></div><div className="mock-content"><div className="mock-bars"><i /><i /><i /></div><div className="mock-chart"><span /><span /><span /><span /><span /><span /></div></div></div>;
@@ -1002,7 +1002,7 @@ export function HomePage() {
 
   useEffect(() => {
     let mounted = true;
-    fetch('/api/site-content').then(async (response) => {
+    fetch(apiUrl('/api/site-content')).then(async (response) => {
       if (!response.ok) return;
       const result = await response.json() as { content?: SiteContent | null };
       if (mounted && result.content) {
@@ -1116,7 +1116,7 @@ export function HomePage() {
               const url = safeProjectUrl(social.url);
               if (!url) return null;
               const Icon = socialIcons[social.icon] ?? Globe;
-              return <li key={`${social.label}-${index}`}><a className="footer-social-link" href={url} target="_blank" rel="noopener noreferrer">{social.iconImageUrl ? <img className="footer-social-image" src={social.iconImageUrl} alt="" /> : <Icon size={15} aria-hidden="true" />}{social.label}</a></li>;
+              return <li key={`${social.label}-${index}`}><a className="footer-social-link" href={url} target="_blank" rel="noopener noreferrer">{social.iconImageUrl ? <img className="footer-social-image" src={apiAssetUrl(social.iconImageUrl)} alt="" /> : <Icon size={15} aria-hidden="true" />}{social.label}</a></li>;
             })}
             <li><Link to="/home">Back to top</Link></li>
           </ul>
