@@ -24,10 +24,12 @@ export function PolicyPage({ slug }: { slug: string }) {
   useEffect(() => {
     let mounted = true;
     fetch(apiUrl('/api/site-content')).then(async (response) => {
-      if (!response.ok) return;
+      if (!response.ok) throw new Error(`Could not load website content (HTTP ${response.status}).`);
       const result = await response.json() as { content?: unknown };
       if (mounted && result.content) setContent(normalizeSiteContent(result.content));
-    }).catch(() => undefined);
+    }).catch((error: unknown) => {
+      console.error('Could not load policy content; using the built-in content instead.', error);
+    });
     return () => { mounted = false; };
   }, []);
 

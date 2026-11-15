@@ -689,6 +689,7 @@ function FAQItem({ question, answer, index, open, onToggle }: {
 export function HomePage() {
   const [content, setContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT as unknown as SiteContent);
   const [heroVideoIndex, setHeroVideoIndex] = useState<0 | 1>(0);
+  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const location = useLocation();
   const { pathname } = location;
   const currentPathRef = useRef(pathname);
@@ -710,6 +711,13 @@ export function HomePage() {
   const suggestionTitleLines = content.suggestions.title === 'Have a suggestion for us?'
     ? ['Have a suggestion', 'for us?']
     : [content.suggestions.title];
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setReduceMotion(preference.matches);
+    preference.addEventListener('change', updatePreference);
+    return () => preference.removeEventListener('change', updatePreference);
+  }, []);
 
   useGSAP(() => {
     const section = servicesRef.current;
@@ -1036,19 +1044,21 @@ export function HomePage() {
   useEffect(() => {
     let mounted = true;
     fetch(apiUrl('/api/site-content')).then(async (response) => {
-      if (!response.ok) return;
+      if (!response.ok) throw new Error(`Could not load website content (HTTP ${response.status}).`);
       const result = await response.json() as { content?: SiteContent | null };
       if (mounted && result.content) {
         const nextContent = normalizeSiteContent(result.content);
         nextContent.hero.points = [...DEFAULT_SITE_CONTENT.hero.points];
         setContent(nextContent);
       }
-    }).catch(() => undefined);
+    }).catch((error: unknown) => {
+      console.error('Could not load website content; using the built-in content instead.', error);
+    });
     return () => { mounted = false; };
   }, []);
 
   return <><Link className="skip-link" to="/home">Skip to content</Link><Header content={content} /><main id="main">
-    <section ref={heroRef} className="hero-section" id="home"><video key={heroVideoIndex} className="hero-video-bg" src={heroBackgroundVideos[heroVideoIndex]} autoPlay muted playsInline preload="metadata" onEnded={() => setHeroVideoIndex((index) => index === 0 ? 1 : 0)} aria-hidden="true" tabIndex={-1} /><div className="hero-video-overlay" aria-hidden="true" /><div className="hero-grid-bg" aria-hidden="true" /><div className="page-wrap hero-layout"><div className="hero-copy">
+    <section ref={heroRef} className="hero-section" id="home">{!reduceMotion && <video key={heroVideoIndex} className="hero-video-bg" src={heroBackgroundVideos[heroVideoIndex]} autoPlay muted playsInline preload="metadata" onEnded={() => setHeroVideoIndex((index) => index === 0 ? 1 : 0)} aria-hidden="true" tabIndex={-1} />}<div className="hero-video-overlay" aria-hidden="true" /><div className="hero-grid-bg" aria-hidden="true" /><div className="page-wrap hero-layout"><div className="hero-copy">
       <div className="availability hero-badge"><span className="status-dot" />{content.hero.eyebrow}</div>
       <h1 className="hero-heading"><span className="hero-heading-line"><span className="hero-heading-line-inner">{content.hero.title}</span></span><span className="hero-heading-line"><span className="hero-heading-line-inner gradient-text">{content.hero.highlight}</span></span><span className="hero-heading-line"><span className="hero-heading-line-inner">{content.hero.tail}</span></span></h1>
       <p className="hero-description">{content.hero.description}</p>

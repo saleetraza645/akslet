@@ -13,6 +13,8 @@ export default defineConfig({
       output: {
         manualChunks: {
           gsap: ['gsap'],
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'ui-vendor': ['lucide-react', 'zod'],
         },
       },
     },

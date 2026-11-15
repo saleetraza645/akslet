@@ -10,12 +10,14 @@ import { adminMediaRouter, siteMediaRouter } from './routes/siteMedia.js';
 import { suggestionsRouter } from './routes/suggestions.js';
 
 export const app = express();
-const allowedClientOrigins = new Set(
-  (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173')
+const configuredClientOrigins = (process.env.CLIENT_ORIGIN ?? '')
     .split(',')
     .map((origin) => origin.trim())
-    .filter(Boolean),
-);
+    .filter(Boolean);
+const developmentOrigins = process.env.NODE_ENV === 'production'
+  ? []
+  : ['http://localhost:5173', 'http://127.0.0.1:5173'];
+const allowedClientOrigins = new Set([...configuredClientOrigins, ...developmentOrigins]);
 const databaseStates: Record<number, string> = {
   0: 'disconnected',
   1: 'connected',
@@ -24,6 +26,7 @@ const databaseStates: Record<number, string> = {
 };
 
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors({
   origin: (origin, callback) => callback(null, !origin || allowedClientOrigins.has(origin)),

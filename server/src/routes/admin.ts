@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
+import { asyncHandler } from '../middleware/asyncHandler.js';
 import { clearAdminCookie, createAdminSession, requireAdmin } from '../middleware/requireAdmin.js';
 import { SiteContent } from '../models/SiteContent.js';
 
@@ -48,16 +49,16 @@ adminRouter.post('/logout', requireAdmin, (_request, response) => {
   response.status(204).end();
 });
 
-adminRouter.get('/content', requireAdmin, async (_request, response) => {
+adminRouter.get('/content', requireAdmin, asyncHandler(async (_request, response) => {
   if (SiteContent.db.readyState !== 1) {
     response.status(503).json({ message: 'Connect MongoDB before saving or managing site content.' });
     return;
   }
   const saved = await SiteContent.findById('main').lean();
   response.json({ content: saved?.content ?? null });
-});
+}));
 
-adminRouter.put('/content', requireAdmin, async (request, response) => {
+adminRouter.put('/content', requireAdmin, asyncHandler(async (request, response) => {
   const parsed = contentSchema.safeParse(request.body);
   if (!parsed.success) {
     response.status(400).json({ message: 'Site content must be a JSON object.' });
@@ -69,4 +70,4 @@ adminRouter.put('/content', requireAdmin, async (request, response) => {
   }
   await SiteContent.findByIdAndUpdate('main', { $set: { content: parsed.data } }, { upsert: true, new: true, runValidators: true });
   response.json({ saved: true, message: 'Website content saved.' });
-});
+}));

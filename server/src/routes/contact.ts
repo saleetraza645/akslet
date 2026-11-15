@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { asyncHandler } from '../middleware/asyncHandler.js';
 import { Contact } from '../models/Contact.js';
 import { SiteContent } from '../models/SiteContent.js';
 import { sendContactEmail } from '../services/contactEmail.js';
@@ -16,7 +17,7 @@ const contactSchema = z.object({
 
 export type ContactInput = z.infer<typeof contactSchema>;
 
-contactRouter.post('/', async (request, response) => {
+contactRouter.post('/', asyncHandler(async (request, response) => {
   const parsed = contactSchema.safeParse(request.body);
   if (!parsed.success) {
     response.status(400).json({ message: 'Please check the submitted details.', errors: parsed.error.flatten().fieldErrors });
@@ -66,4 +67,4 @@ contactRouter.post('/', async (request, response) => {
   }
 
   response.status(201).json({ message: 'Contact request sent to AKSLET.' });
-});
+}));

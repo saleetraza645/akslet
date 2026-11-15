@@ -208,20 +208,22 @@ export function AdminPage() {
     let mounted = true;
     fetch(apiUrl('/api/admin/session'), { credentials: 'include' })
       .then(async (response) => {
-        if (!response.ok) return;
+        if (response.status === 401) return;
+        if (!response.ok) {
+          const result = await readAdminResponse(response, 'Could not verify the admin session.');
+          throw new Error(result.message ?? `Could not verify the admin session (HTTP ${response.status}).`);
+        }
         if (!mounted) return;
-        setAuthenticated(true);
         const contentResponse = await fetch(apiUrl('/api/admin/content'), { credentials: 'include' });
         if (!mounted) return;
-        if (contentResponse.ok) {
-          const result = await readAdminResponse(contentResponse, 'Could not load website content.');
-          if (result.content) setContent(normalizeSiteContent(result.content));
-        } else {
-          const result = await readAdminResponse(contentResponse, 'Could not load website content.');
-          setNotice({ kind: 'error', text: result.message ?? `Could not load website content (HTTP ${contentResponse.status}).` });
-        }
+        const result = await readAdminResponse(contentResponse, 'Could not load website content.');
+        if (!contentResponse.ok) throw new Error(result.message ?? `Could not load website content (HTTP ${contentResponse.status}).`);
+        if (result.content) setContent(normalizeSiteContent(result.content));
+        setAuthenticated(true);
       })
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        if (mounted) setNotice({ kind: 'error', text: getAdminError(error, 'Could not verify the admin session.') });
+      })
       .finally(() => { if (mounted) setCheckingSession(false); });
     return () => { mounted = false; };
   }, []);
@@ -236,17 +238,13 @@ export function AdminPage() {
       });
       const result = await readAdminResponse(response, 'Login failed.');
       if (!response.ok) throw new Error(result.message ?? 'Login failed.');
+      const contentResponse = await fetch(apiUrl('/api/admin/content'), { credentials: 'include' });
+      const saved = await readAdminResponse(contentResponse, 'Could not load website content.');
+      if (!contentResponse.ok) throw new Error(saved.message ?? `Could not load website content (HTTP ${contentResponse.status}).`);
+      if (saved.content) setContent(normalizeSiteContent(saved.content));
       setAuthenticated(true);
       setPassword('');
-      const contentResponse = await fetch(apiUrl('/api/admin/content'), { credentials: 'include' });
-      if (contentResponse.ok) {
-        const saved = await readAdminResponse(contentResponse, 'Could not load website content.');
-        if (saved.content) setContent(normalizeSiteContent(saved.content));
-        setNotice({ kind: 'success', text: saved.content ? 'Saved website content loaded.' : 'Connected. Your edits will be saved to the site.' });
-      } else {
-        const saved = await readAdminResponse(contentResponse, 'Could not load website content.');
-        setNotice({ kind: 'error', text: saved.message ?? `Could not load website content (HTTP ${contentResponse.status}).` });
-      }
+      setNotice({ kind: 'success', text: saved.content ? 'Saved website content loaded.' : 'Connected. Your edits will be saved to the site.' });
     } catch (error) {
       setNotice({ kind: 'error', text: getAdminError(error, 'Login failed.') });
     }
@@ -270,8 +268,17 @@ export function AdminPage() {
   }
 
   async function logout() {
-    await fetch(apiUrl('/api/admin/logout'), { method: 'POST', credentials: 'include' }).catch(() => undefined);
-    setAuthenticated(false);
+    setNotice({ kind: 'info', text: '' });
+    try {
+      const response = await fetch(apiUrl('/api/admin/logout'), { method: 'POST', credentials: 'include' });
+      if (!response.ok) {
+        const result = await readAdminResponse(response, 'Could not sign out.');
+        throw new Error(result.message ?? `Could not sign out (HTTP ${response.status}).`);
+      }
+      setAuthenticated(false);
+    } catch (error) {
+      setNotice({ kind: 'error', text: getAdminError(error, 'Could not sign out.') });
+    }
   }
 
   if (checkingSession) return <main className="admin-loading"><LoaderCircle className="spin" size={22} />Checking admin session</main>;
@@ -279,7 +286,7 @@ export function AdminPage() {
   if (!authenticated) return <main className="admin-login-page">
     <div className="admin-login-aside"><Link className="admin-brand" to="/"><span className="admin-brand-icon">A</span>AKSLET</Link><div><span className="admin-kicker">SITE CONTROL / PRIVATE</span><h1>Your website,<br />under your control.</h1><p>Update copy, media and sections without editing code.</p></div><Link className="admin-back-link" to="/"><ArrowLeft size={16} />Back to website</Link></div>
     <section className="admin-login-panel"><div className="admin-login-box"><span className="admin-login-icon"><ShieldCheck size={23} /></span><span className="admin-kicker">ADMIN ACCESS</span><h2>Sign in</h2><p>Use your configured administrator credentials.</p>
-      <form onSubmit={handleLogin} className="admin-login-form"><label>Email<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>Password<span className="admin-password-wrap"><input type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>{notice.text && <p className={`admin-notice ${notice.kind}`}>{notice.text}</p>}<button className="admin-primary-button" type="submit">Continue <ChevronRight size={17} /></button></form>
+      <form onSubmit={handleLogin} className="admin-login-form"><label>Email<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>Password<span className="admin-password-wrap"><input type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>{notice.text && <p className={`admin-notice ${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.text}</p>}<button className="admin-primary-button" type="submit">Continue <ChevronRight size={17} /></button></form>
       <p className="admin-security-note"><ShieldCheck size={14} />Stay Safe , Stay Secure , Stay Confident, Stay Humble.</p>
     </div></section>
   </main>;
@@ -289,7 +296,7 @@ export function AdminPage() {
     <aside className="admin-sidebar"><Link className="admin-brand" to="/"><span className="admin-brand-icon">A</span>AKSLET<span className="admin-console-label">CMS</span></Link><p className="admin-side-caption">WEBSITE CONTENT</p><nav aria-label="Content sections">{sections.map(([key, label]) => <button key={key} className={activeSection === key ? 'active' : ''} type="button" onClick={() => setActiveSection(key)}><Layers3 size={16} />{label}<ChevronRight size={14} /></button>)}</nav><Link className="admin-view-site" to="/"><ArrowLeft size={16} />View public website</Link></aside>
     <section className="admin-workspace"><header className="admin-topbar"><div><span className="admin-kicker">CONTENT MANAGER</span><h1>Edit your website</h1></div><div className="admin-top-actions"><span className="admin-user-chip">{email}</span><button className="admin-icon-button" type="button" title="Sign out" aria-label="Sign out" onClick={logout}><LogOut size={17} /></button></div></header>
       <div className="admin-content-area"><div className="admin-editor-heading"><div><span className="admin-kicker">SECTION / {String(sections.findIndex(([key]) => key === activeSection) + 1).padStart(2, '0')}</span><h2>{sections.find(([key]) => key === activeSection)?.[1]}</h2><p>Edit the fields below, then save to publish your changes.</p></div><button className="admin-primary-button" type="button" onClick={saveContent} disabled={saving}>{saving ? <LoaderCircle className="spin" size={16} /> : <Save size={16} />}{saving ? 'Saving…' : 'Save changes'}</button></div>
-        {notice.text && <p className={`admin-notice admin-work-notice ${notice.kind}`}>{notice.kind === 'success' && <Check size={16} />}{notice.text}</p>}
+        {notice.text && <p className={`admin-notice admin-work-notice ${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.kind === 'success' && <Check size={16} />}{notice.text}</p>}
         <div className="admin-editor-card"><EditorNode label={activeSection} value={selected} path={[activeSection]} onChange={(path, value) => setContent((current) => setAtPath(current as unknown as EditorValue, path, value) as unknown as SiteContent)} /></div>
         <div className="admin-editor-footer"><span>Changes are stored in your MongoDB database.</span><button type="button" className="admin-save-bottom" onClick={saveContent} disabled={saving}><Save size={15} />Save changes</button></div>
       </div>
