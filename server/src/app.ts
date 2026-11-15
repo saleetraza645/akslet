@@ -36,6 +36,10 @@ app.use(express.json({ limit: '1mb' }));
 app.use('/api/contact', rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false }));
 app.use('/api/suggestions', rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false }));
 
+app.get('/', (_request, response) => {
+  response.redirect('https://aksletfrontend.netlify.app');
+});
+
 app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok', database: databaseStates[mongoose.connection.readyState] ?? 'unknown' });
 });
