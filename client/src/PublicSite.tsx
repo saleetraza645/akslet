@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefO
 import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Building2, Check, ChevronDown, Cloud, Code2, Facebook, Github, Globe, Instagram, Layers3, Linkedin, Menu, MessageSquareText, Smartphone, Workflow, X, Youtube, Zap } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { LucideIcon } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { DEFAULT_SITE_CONTENT, FEATURED_TECHNOLOGIES, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
@@ -11,7 +12,7 @@ const serviceIcons: Record<string, LucideIcon> = { Code2, Smartphone, Zap, Cloud
 const socialIcons: Record<string, LucideIcon> = { Facebook, Github, Globe, Instagram, Linkedin, Youtube };
 const siteUrl = 'https://aksletfrontend.netlify.app';
 const heroBackgroundVideos = ['/hero-background.mp4', '/hero-background-2.mp4'] as const;
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 function updateMeta(selector: string, key: string, value: string, attribute: 'name' | 'property'): void {
   let element = document.querySelector<HTMLMetaElement>(selector);
@@ -214,7 +215,7 @@ function CustomServiceCard({ service, finalRowLayout }: { service: SiteContent['
   const Icon = serviceIcons[service.icon] ?? ArrowUpRight;
   const target = service.buttonTarget.trim().replace(/^\/+|^#/, '');
 
-  return <article className={`service-card service-custom-card service-custom-span-${finalRowLayout}`}>
+  return <article className={`service-card service-custom-card service-custom-span-${finalRowLayout} service-reveal`}>
     <div className="service-custom-copy">
       <div className="service-top"><span className="service-icon"><Icon size={20} strokeWidth={1.7} /></span><span className="service-label">{service.label}</span></div>
       <h3>{service.title}</h3>
@@ -226,11 +227,70 @@ function CustomServiceCard({ service, finalRowLayout }: { service: SiteContent['
 }
 
 function ProcessSection({ process }: { process: SiteContent['process'] }) {
+  const processRef = useRef<HTMLElement>(null);
   const titleLines = process.title === 'A clear path from first conversation to launch.'
     ? ['A clear path from first', 'conversation to launch.']
     : [process.title];
 
-  return <section className="section process-section" id="process">
+  useGSAP(() => {
+    const section = processRef.current;
+    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const cards = gsap.utils.toArray<HTMLElement>('.process-reveal');
+    if (cards.length) gsap.set(cards, { autoAlpha: 0, y: 30 });
+    const revealCards = (batch: Element[]) => gsap.to(batch, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.7,
+      stagger: 0.12,
+      ease: 'power3.out',
+      overwrite: true,
+    });
+    const pendingCards = cards.filter((card) => card.getBoundingClientRect().top >= window.innerHeight * 0.9);
+    const alreadyVisibleCards = cards.filter((card) => !pendingCards.includes(card));
+    if (alreadyVisibleCards.length) revealCards(alreadyVisibleCards);
+
+    const intro = gsap.timeline({
+      paused: true,
+      defaults: { ease: 'power3.out' },
+    });
+    intro.fromTo('.process-eyebrow', { autoAlpha: 0, y: -8 }, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.4,
+    }).fromTo('.process-title-line-inner', { autoAlpha: 0, yPercent: 105 }, {
+      autoAlpha: 1,
+      yPercent: 0,
+      duration: 0.65,
+      stagger: 0.1,
+    }, '-=0.16').fromTo('.process-description', { autoAlpha: 0, y: 16 }, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.55,
+    }, '-=0.2');
+
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 78%',
+      once: true,
+      onEnter: () => intro.play(0),
+    });
+
+    if (pendingCards.length) {
+      ScrollTrigger.batch(pendingCards, {
+        start: 'top 90%',
+        once: true,
+        interval: 0.1,
+        onEnter: revealCards,
+      });
+    }
+  }, {
+    scope: processRef,
+    dependencies: [process],
+    revertOnUpdate: true,
+  });
+
+  return <section ref={processRef} className="section process-section" id="process">
     <div className="page-wrap">
       <div className="section-title process-intro">
         <span className="eyebrow-label process-eyebrow">{process.eyebrow}</span>
@@ -238,7 +298,7 @@ function ProcessSection({ process }: { process: SiteContent['process'] }) {
         <p className="process-description">{process.description}</p>
       </div>
       <ol className="process-grid">
-        {process.steps.map((step) => <li className="process-card" key={`${step.number}-${step.title}`}>
+        {process.steps.map((step) => <li className="process-card process-reveal" key={`${step.number}-${step.title}`}>
           <span className="process-number">{step.number}</span>
           <div><h3>{step.title}</h3><p>{step.description}</p></div>
         </li>)}
@@ -262,6 +322,84 @@ function IndustriesSection({ industries }: { industries: SiteContent['industries
   </div>;
 }
 
+type SectionRevealIntro = {
+  eyebrow: string;
+  heading: string;
+  description?: string;
+};
+
+function useSectionReveal(
+  sectionRef: RefObject<HTMLElement | null>,
+  cardSelector: string,
+  dependencies: unknown[],
+  introSelectors?: SectionRevealIntro,
+  cardDelay = 0,
+) {
+  useGSAP(() => {
+    const section = sectionRef.current;
+    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const cards = gsap.utils.toArray<HTMLElement>(cardSelector, section);
+    if (cards.length) gsap.set(cards, { autoAlpha: 0, y: 30 });
+    const revealCards = (batch: Element[]) => gsap.to(batch, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.7,
+      delay: cardDelay,
+      stagger: 0.12,
+      ease: 'power3.out',
+      overwrite: true,
+    });
+    const pendingCards = cards.filter((card) => card.getBoundingClientRect().top >= window.innerHeight * 0.9);
+    const alreadyVisibleCards = cards.filter((card) => !pendingCards.includes(card));
+    if (alreadyVisibleCards.length) revealCards(alreadyVisibleCards);
+
+    if (introSelectors) {
+      const intro = gsap.timeline({
+        paused: true,
+        defaults: { ease: 'power3.out' },
+      });
+      intro.fromTo(introSelectors.eyebrow, { autoAlpha: 0, y: -8 }, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.4,
+      }).fromTo(introSelectors.heading, { autoAlpha: 0, yPercent: 105 }, {
+        autoAlpha: 1,
+        yPercent: 0,
+        duration: 0.65,
+        stagger: 0.1,
+      }, '-=0.16');
+      if (introSelectors.description) {
+        intro.fromTo(introSelectors.description, { autoAlpha: 0, y: 16 }, {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.55,
+        }, '-=0.2');
+      }
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top 78%',
+        once: true,
+        onEnter: () => intro.play(0),
+      });
+    }
+
+    if (pendingCards.length) {
+      ScrollTrigger.batch(pendingCards, {
+        start: 'top 90%',
+        once: true,
+        interval: 0.1,
+        onEnter: revealCards,
+      });
+    }
+  }, {
+    scope: sectionRef,
+    dependencies,
+    revertOnUpdate: true,
+  });
+}
+
 function AnimatedSectionTitle({ label, title, text, prefix, lines }: {
   label: string;
   title: string;
@@ -277,15 +415,21 @@ function AnimatedSectionTitle({ label, title, text, prefix, lines }: {
 }
 
 function WhyAksletSection({ whyAkslet }: { whyAkslet: SiteContent['whyAkslet'] }) {
+  const sectionRef = useRef<HTMLElement>(null);
   const titleLines = whyAkslet.title === 'A dependable engineering partner, not just a vendor.'
     ? ['A dependable engineering partner,', 'not just a vendor.']
     : [whyAkslet.title];
+  useSectionReveal(sectionRef, '.why-reveal', [whyAkslet], {
+    eyebrow: '.why-eyebrow',
+    heading: '.section-title-line-inner',
+    description: '.why-description',
+  });
 
-  return <section className="section why-section" id="why-akslet">
+  return <section ref={sectionRef} className="section why-section" id="why-akslet">
     <div className="page-wrap">
       <AnimatedSectionTitle label={whyAkslet.eyebrow} title={whyAkslet.title} text={whyAkslet.description} prefix="why" lines={titleLines} />
       <div className="why-grid">
-        {whyAkslet.reasons.map((reason, index) => <article className="why-card" key={`${reason.title}-${index}`}>
+        {whyAkslet.reasons.map((reason, index) => <article className="why-card why-reveal" key={`${reason.title}-${index}`}>
           <span className="why-card-number">{String(index + 1).padStart(2, '0')}</span>
           <h3>{reason.title}</h3>
           <p>{reason.description}</p>
@@ -326,7 +470,7 @@ function ContactForm({ content }: { content: SiteContent }) {
     }
   }
 
-  return <form className="contact-form" onSubmit={handleSubmit}>
+  return <form className="contact-form contact-reveal" onSubmit={handleSubmit}>
     <div className="form-row"><div className="field"><label htmlFor="contact-name">{content.contact.nameLabel}</label><input id="contact-name" name="name" autoComplete="name" placeholder={content.contact.namePlaceholder} required maxLength={100} /></div><div className="field"><label htmlFor="contact-email">{content.contact.emailLabel}</label><input id="contact-email" name="email" type="email" autoComplete="email" placeholder={content.contact.emailPlaceholder} required maxLength={254} /></div></div>
     <div className="field"><label htmlFor="contact-type">{content.contact.projectTypeLabel}</label><select id="contact-type" name="type" defaultValue={content.contact.projectOptions[0] ?? ''} required>{content.contact.projectOptions.map((option, index) => <option key={`${option}-${index}`}>{option}</option>)}</select></div>
     {content.contact.extraQuestions.map((question, index) => <div className="field" key={`${question.label}-${index}`}><label htmlFor={`extra-${index}`}>{question.label}{question.required ? ' *' : ''}</label>{question.type === 'select' ? <select id={`extra-${index}`} name={`extra-${index}`} required={question.required} defaultValue=""><option value="" disabled>Select an option</option>{question.options.map((option, optionIndex) => <option key={`${option}-${optionIndex}`}>{option}</option>)}</select> : question.type === 'textarea' ? <textarea id={`extra-${index}`} name={`extra-${index}`} required={question.required} maxLength={2000} rows={3} /> : <input id={`extra-${index}`} name={`extra-${index}`} type={question.type === 'email' || question.type === 'number' ? question.type : 'text'} required={question.required} maxLength={2000} />}</div>)}
@@ -366,7 +510,7 @@ function SuggestionForm({ content }: { content: SiteContent }) {
     }
   }
 
-  return <form className="contact-form" onSubmit={handleSubmit}>
+  return <form className="contact-form suggestion-reveal" onSubmit={handleSubmit}>
     <div className="form-row">
       <div className="field"><label htmlFor="suggestion-name">{content.suggestions.nameLabel}</label><input id="suggestion-name" name="suggestion-name" autoComplete="name" placeholder={content.suggestions.namePlaceholder} maxLength={100} /></div>
       <div className="field"><label htmlFor="suggestion-email">{content.suggestions.emailLabel.replace(/\s*\(optional\)/i, '')} *</label><input id="suggestion-email" name="suggestion-email" type="email" autoComplete="email" placeholder={content.suggestions.emailPlaceholder} required maxLength={254} /></div>
@@ -395,17 +539,23 @@ function safeProjectUrl(value: string): string | null {
 }
 
 function ProjectSection({ projects }: { projects: SiteContent['projects'] }) {
+  const sectionRef = useRef<HTMLElement>(null);
   const titleLines = projects.title === 'Products shaped around real operations.'
     ? ['Products shaped around real', 'operations.']
     : [projects.title];
+  useSectionReveal(sectionRef, '.project-reveal', [projects], {
+    eyebrow: '.work-eyebrow',
+    heading: '.section-title-line-inner',
+    description: '.work-description',
+  });
 
-  return <section className="section work-section" id="work">
+  return <section ref={sectionRef} className="section work-section" id="work">
     <div className="page-wrap">
       <AnimatedSectionTitle label={projects.eyebrow} title={projects.title} text={projects.description} prefix="work" lines={titleLines} />
       <div className="project-grid">
         {projects.items.map((project, index) => {
           const liveUrl = safeProjectUrl(project.liveUrl ?? '');
-          return <article className="project-card" key={`${project.title}-${index}`}>
+          return <article className="project-card project-reveal" key={`${project.title}-${index}`}>
             <div className={`project-visual visual-${project.kind}`}><ProjectArtwork project={project} /></div>
             <div className="project-content">
               <span className="service-label">{project.category}</span>
@@ -417,22 +567,25 @@ function ProjectSection({ projects }: { projects: SiteContent['projects'] }) {
           </article>;
         })}
       </div>
-      {projects.sampleNote && <p className="sample-note">{projects.sampleNote}</p>}
+      {projects.sampleNote && <p className="sample-note reveal">{projects.sampleNote}</p>}
     </div>
   </section>;
 }
 
 function AboutSection({ about }: { about: SiteContent['about'] }) {
-  return <section className="section about-section" id="about">
+  const sectionRef = useRef<HTMLElement>(null);
+  useSectionReveal(sectionRef, '.principle-reveal', [about.principles]);
+
+  return <section ref={sectionRef} className="section about-section" id="about">
     <div className="page-wrap about-layout">
-      <div className="about-copy">
+      <div className="about-copy reveal">
         <span className="eyebrow-label">{about.eyebrow}</span>
         <h2>{about.title}</h2>
         {about.paragraphs.map((paragraph, index) => <p key={`${index}-${paragraph.slice(0, 16)}`}>{paragraph}</p>)}
         <Link className="text-link" to="/contact">{about.linkText}<ArrowUpRight size={16} /></Link>
       </div>
       <div className="principles">
-        {about.principles.map((principle) => <article className="principle" key={`${principle.number}-${principle.title}`}>
+        {about.principles.map((principle) => <article className="principle principle-reveal" key={`${principle.number}-${principle.title}`}>
           <span className="principle-number">{principle.number}</span>
           <div><h3>{principle.title}</h3><p>{principle.description}</p></div>
         </article>)}
@@ -442,12 +595,18 @@ function AboutSection({ about }: { about: SiteContent['about'] }) {
 }
 
 function FAQSection({ questions }: { questions: SiteContent['questions'] }) {
+  const sectionRef = useRef<HTMLElement>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const titleLines = questions.title === 'Questions before we start.'
     ? ['Questions before', 'we start.']
     : [questions.title];
 
-  return <section className="section faq-section" id="faq">
+  useSectionReveal(sectionRef, '.faq-reveal', [questions.items], {
+    eyebrow: '.faq-eyebrow',
+    heading: '.section-title-line-inner',
+  }, 0.6);
+
+  return <section ref={sectionRef} className="section faq-section" id="faq">
     <div className="page-wrap faq-layout">
       <AnimatedSectionTitle label={questions.eyebrow} title={questions.title} prefix="faq" lines={titleLines} />
       <div className="faq-list">
@@ -519,7 +678,7 @@ function FAQItem({ question, answer, index, open, onToggle }: {
     dependencies: [open],
   });
 
-  return <article className={`faq-item ${open ? 'faq-open' : ''}`}>
+  return <article className={`faq-item faq-reveal ${open ? 'faq-open' : ''}`}>
     <h3><button className="faq-question" id={`faq-question-${index}`} type="button" aria-expanded={open} aria-controls={answerId} onClick={onToggle}>{question}<span className="faq-toggle" aria-hidden="true" /></button></h3>
     <div ref={panelRef} className="faq-answer" id={answerId} role="region" aria-labelledby={`faq-question-${index}`} aria-hidden={!open}>
       <div><p>{answer}</p></div>
@@ -534,7 +693,11 @@ export function HomePage() {
   const { pathname } = location;
   const currentPathRef = useRef(pathname);
   const heroRef = useRef<HTMLElement>(null);
+  const servicesRef = useRef<HTMLElement>(null);
   const ctaPanelRef = useRef<HTMLDivElement>(null);
+  const contactRef = useRef<HTMLElement>(null);
+  const suggestionRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLElement>(null);
   useAnimateHeroPointsOnUpdate(heroRef, content.hero.points);
   const technologies = [...new Set([...content.technology.items, ...FEATURED_TECHNOLOGIES])].slice(0, 50);
   const serviceFinalRowLayout = (content.services.items.length % 3) as 0 | 1 | 2;
@@ -547,6 +710,60 @@ export function HomePage() {
   const suggestionTitleLines = content.suggestions.title === 'Have a suggestion for us?'
     ? ['Have a suggestion', 'for us?']
     : [content.suggestions.title];
+
+  useGSAP(() => {
+    const section = servicesRef.current;
+    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const cards = gsap.utils.toArray<HTMLElement>('.service-reveal', section);
+    if (cards.length) gsap.set(cards, { autoAlpha: 0, y: 25 });
+
+    const intro = gsap.timeline({
+      paused: true,
+      defaults: { ease: 'power3.out' },
+    });
+    intro.fromTo('.services-eyebrow', { autoAlpha: 0, y: 8 }, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.4,
+    }).fromTo('.services-heading-line-inner', { autoAlpha: 0, yPercent: 105 }, {
+      autoAlpha: 1,
+      yPercent: 0,
+      duration: 0.65,
+      stagger: 0.1,
+    }, '-=0.16').fromTo('.services-description', { autoAlpha: 0, y: 16 }, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.55,
+    }, '-=0.2');
+
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 78%',
+      once: true,
+      onEnter: () => intro.play(0),
+    });
+
+    if (cards.length) {
+      ScrollTrigger.batch(cards, {
+        start: 'top 90%',
+        once: true,
+        interval: 0.1,
+        onEnter: (batch) => gsap.to(batch, {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: 'power3.out',
+          overwrite: true,
+        }),
+      });
+    }
+  }, {
+    scope: servicesRef,
+    dependencies: [content.services],
+    revertOnUpdate: true,
+  });
 
   useGSAP(() => {
     const panel = ctaPanelRef.current;
@@ -573,6 +790,18 @@ export function HomePage() {
       yoyo: true,
     });
   }, { scope: ctaPanelRef });
+
+  useSectionReveal(contactRef, '.contact-reveal', [content.contact, content.brand.email], {
+    eyebrow: '.contact-eyebrow',
+    heading: '.section-title-line-inner',
+    description: '.contact-description',
+  }, 0.1);
+  useSectionReveal(suggestionRef, '.suggestion-reveal', [content.suggestions], {
+    eyebrow: '.suggestion-eyebrow',
+    heading: '.section-title-line-inner',
+    description: '.suggestion-description',
+  }, 0.1);
+  useSectionReveal(footerRef, '.footer-reveal', [content.footer, content.brand], undefined, 0.05);
 
   useEffect(() => updateHomeSeo(content), [content]);
 
@@ -742,6 +971,35 @@ export function HomePage() {
   }, [location.key, pathname]);
 
   useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const elements = document.querySelectorAll<HTMLElement>('.reveal');
+    if (reduceMotion) {
+      elements.forEach((element) => element.classList.add('is-visible'));
+      return;
+    }
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach((element) => element.classList.add('is-visible'));
+      return;
+    }
+    document.documentElement.classList.add('motion-ready');
+    const revealObserver = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    elements.forEach((element) => {
+      if (element.getBoundingClientRect().top > window.innerHeight * 0.92) revealObserver.observe(element);
+      else element.classList.add('is-visible');
+    });
+
+    return () => {
+      revealObserver.disconnect();
+      document.documentElement.classList.remove('motion-ready');
+    };
+  }, []);
+
+  useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('#main section[id]'));
     if (!sections.length) return;
 
@@ -800,7 +1058,7 @@ export function HomePage() {
 
     <div className="tech-strip"><div className="page-wrap tech-row"><span className="eyebrow-label">{content.technology.label}</span><div className="tech-marquee"><div className="tech-track"><ul className="tech-group">{technologies.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul><ul className="tech-group" aria-hidden="true">{technologies.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></div></div></div></div>
 
-    <section className="section services-section" id="services"><div className="page-wrap">
+    <section ref={servicesRef} className="section services-section" id="services"><div className="page-wrap">
       <div className="section-title services-intro">
         <span className="eyebrow-label services-eyebrow">{content.services.eyebrow}</span>
         <h2 className="services-heading">{serviceHeadingLines.map((line, index) => <span className="services-heading-line" key={`${line}-${index}`}><span className="services-heading-line-inner">{line}</span></span>)}</h2>
@@ -809,7 +1067,7 @@ export function HomePage() {
       <div className="service-grid">
         {content.services.items.map((service, index) => {
           const Icon = serviceIcons[service.icon] ?? Code2;
-          return <article className="service-card" key={`${service.title}-${index}`}>
+          return <article className="service-card service-reveal" key={`${service.title}-${index}`}>
             <div className="service-top"><span className="service-icon"><Icon size={20} strokeWidth={1.7} /></span><span className="service-label">{service.label}</span></div>
             <h3>{service.title}</h3><p>{service.description}</p>
             <ul>{service.points.map((point, pointIndex) => <li key={`${point}-${pointIndex}`}><Check size={14} />{point}</li>)}</ul>
@@ -830,19 +1088,19 @@ export function HomePage() {
 
     <section className="cta-section"><div className="page-wrap"><div ref={ctaPanelRef} className="cta-panel"><div className="cta-panel-ambient" aria-hidden="true" /><div><span className="eyebrow-label">{content.callToAction.eyebrow}</span><h2>{content.callToAction.title}</h2><p>{content.callToAction.description}</p></div><Link className="button button-primary" to="/contact">{content.callToAction.button}<ArrowRight size={17} /></Link></div></div></section>
 
-    <section className="section contact-section" id="contact">
+    <section ref={contactRef} className="section contact-section" id="contact">
       <div className="page-wrap contact-layout">
         <div className="contact-copy">
           <span className="eyebrow-label contact-eyebrow">{content.contact.eyebrow}</span>
           <h2 className="contact-heading" aria-label={content.contact.title}>{contactTitleLines.map((line, index) => <span className="section-heading-line" key={`${line}-${index}`} aria-hidden="true"><span className="section-title-line-inner">{line}</span></span>)}</h2>
           <p className="contact-description">{content.contact.description}</p>
-          <a className="contact-email" href={`mailto:${content.brand.email}`}>{content.brand.email}</a>
-          <ul>{content.contact.steps.map((step, index) => <li key={`${step}-${index}`}>{step}</li>)}</ul>
+          <a className="contact-email contact-reveal" href={`mailto:${content.brand.email}`}>{content.brand.email}</a>
+          <ul className="contact-reveal">{content.contact.steps.map((step, index) => <li key={`${step}-${index}`}>{step}</li>)}</ul>
         </div>
         <ContactForm content={content} />
       </div>
     </section>
-    <section className="section suggestion-section" id="suggestions">
+    <section ref={suggestionRef} className="section suggestion-section" id="suggestions">
       <div className="page-wrap contact-layout">
         <div className="contact-copy">
           <span className="eyebrow-label suggestion-eyebrow">{content.suggestions.eyebrow}</span>
@@ -853,19 +1111,19 @@ export function HomePage() {
       </div>
     </section>
   </main>
-  <footer className="site-footer">
+  <footer ref={footerRef} className="site-footer">
     <div className="page-wrap">
       <div className="footer-grid">
-        <div>
+        <div className="footer-reveal">
           <Logo name={content.brand.name} logoUrl={content.brand.logoUrl} />
           <p>{content.footer.description}</p>
           <a className="footer-email" href={`mailto:${content.brand.email}`}>{content.brand.email}</a>
         </div>
-        <div>
+        <div className="footer-reveal">
           <h2>{content.footer.navigationTitle}</h2>
           <ul>{content.brand.navigation.slice(0, 4).map((item, index) => <li key={`${item.target}-${index}`}><Link to={`/${item.target.replace(/^#/, '')}`}>{item.label}</Link></li>)}</ul>
         </div>
-        <div>
+        <div className="footer-reveal">
           <h2>{content.footer.companyTitle}</h2>
           <ul>
             <li><Link to="/services">Services</Link></li>
@@ -883,7 +1141,7 @@ export function HomePage() {
             <li><Link to="/home">Back to top</Link></li>
           </ul>
         </div>
-        <div>
+        <div className="footer-reveal">
           <h2>Policies</h2>
           <ul>
             <li><Link to="/privacy-policy">Privacy Policy</Link></li>
@@ -893,7 +1151,7 @@ export function HomePage() {
           </ul>
         </div>
       </div>
-      <div className="legal-row">
+      <div className="legal-row footer-reveal">
         <span>© {new Date().getFullYear()} {content.brand.name}. All rights reserved.</span>
         <span>{content.footer.legalText}</span>
       </div>

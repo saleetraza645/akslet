@@ -233,3 +233,8 @@
 .hero-video-overlay{z-index:-1;background:linear-gradient(90deg,rgba(4,8,22,.6),rgba(4,8,22,.34)),linear-gradient(180deg,rgba(4,8,22,.24),rgba(5,10,24,.88))}
 @media(max-width:580px){.hero-video-bg{opacity:.42}}
 @media(prefers-reduced-motion:reduce){.hero-video-bg{display:none}}
+.reveal{opacity:0;transform:translateY(17px);transition:opacity .65s var(--ease),transform .65s var(--ease);transition-delay:var(--delay,0ms)}
+.reveal.is-visible{opacity:1;transform:none}
+html.motion-ready .reveal{opacity:0;transform:translate3d(0,8px,0);transition:opacity .34s var(--ease),transform .34s var(--ease);transition-delay:var(--delay,0ms)}
+html.motion-ready .reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
+@media(prefers-reduced-motion:reduce){.reveal,html.motion-ready .reveal{opacity:1;transform:none}}
