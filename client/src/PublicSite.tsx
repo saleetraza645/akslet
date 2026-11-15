@@ -11,7 +11,7 @@ import { apiAssetUrl, apiUrl, contactSchema, sendContactRequest, sendSuggestion,
 const serviceIcons: Record<string, LucideIcon> = { Code2, Smartphone, Zap, Cloud, Layers3, ArrowUpRight, Building2, Workflow, BadgeCheck };
 const socialIcons: Record<string, LucideIcon> = { Facebook, Github, Globe, Instagram, Linkedin, Youtube };
 const siteUrl = 'https://aksletfrontend.netlify.app';
-const heroBackgroundVideos = ['/hero-background.mp4', '/hero-background-2.mp4'] as const;
+const heroBackgroundVideos = ['/hero-background-2.mp4', '/hero-background.mp4'] as const;
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 function updateMeta(selector: string, key: string, value: string, attribute: 'name' | 'property'): void {
