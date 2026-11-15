@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { SiteContent } from '../models/SiteContent.js';
+import { loadSiteContent } from '../services/siteContent.js';
 
 export const siteContentRouter = Router();
 
@@ -9,6 +10,5 @@ siteContentRouter.get('/', asyncHandler(async (_request, response) => {
     response.json({ content: null });
     return;
   }
-  const saved = await SiteContent.findById('main').lean();
-  response.json({ content: saved?.content ?? null });
+  response.json({ content: await loadSiteContent() });
 }));

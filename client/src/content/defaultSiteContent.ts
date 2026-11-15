@@ -172,7 +172,10 @@ export const DEFAULT_SITE_CONTENT = {
     description: 'Software solutions for companies that want to build, launch and grow with confidence.',
     navigationTitle: 'Navigate',
     companyTitle: 'Company',
-    socialLinks: [{ label: 'Instagram', url: 'https://www.instagram.com/akslet.official', icon: 'Instagram', iconImageUrl: '' }],
+    socialLinks: [
+      { label: 'Instagram', url: 'https://www.instagram.com/akslet.official', icon: 'Instagram', iconImageUrl: '' },
+      { label: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61596218657900', icon: 'Facebook', iconImageUrl: '' },
+    ],
     legalText: 'Built for speed, clarity and scale.',
   },
   policies: DEFAULT_POLICY_CONTENT,

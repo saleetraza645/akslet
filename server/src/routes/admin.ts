@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { clearAdminCookie, createAdminSession, requireAdmin } from '../middleware/requireAdmin.js';
 import { SiteContent } from '../models/SiteContent.js';
+import { loadSiteContent } from '../services/siteContent.js';
 
 export const adminRouter = Router();
 const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false });
@@ -54,8 +55,7 @@ adminRouter.get('/content', requireAdmin, asyncHandler(async (_request, response
     response.status(503).json({ message: 'Connect MongoDB before saving or managing site content.' });
     return;
   }
-  const saved = await SiteContent.findById('main').lean();
-  response.json({ content: saved?.content ?? null });
+  response.json({ content: await loadSiteContent() });
 }));
 
 adminRouter.put('/content', requireAdmin, asyncHandler(async (request, response) => {
