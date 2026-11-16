@@ -50,8 +50,10 @@ export function PolicyPage({ slug }: { slug: string }) {
     canonical.href = `${siteUrl}/${slug}`;
   }, [content.brand.name, policy, slug]);
 
+  const logoImageUrl = apiAssetUrl(content.brand.logoUrl)
+    || (content.brand.name.toLowerCase() === 'akslet' ? '/akslet-brand-logo.png' : '');
   const logo = <Link className="logo" to="/home" aria-label={`${content.brand.name} home`}>
-    {content.brand.logoUrl && <img className="site-logo-image" src={apiAssetUrl(content.brand.logoUrl)} alt="" />}
+    {logoImageUrl && <img className="site-logo-image" src={logoImageUrl} alt="" />}
     <span>{content.brand.name}</span>
   </Link>;
 

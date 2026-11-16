@@ -74,7 +74,7 @@ function BrandMark() {
 }
 
 function getBrandImageUrl(name: string, logoUrl: string): string {
-  return apiAssetUrl(logoUrl) || (name === 'akslet' ? '/akslet-brand-logo.png' : '');
+  return apiAssetUrl(logoUrl) || (name.toLowerCase() === 'akslet' ? '/akslet-brand-logo.png' : '');
 }
 
 function Logo({ name, logoUrl }: { name: string; logoUrl: string }) {

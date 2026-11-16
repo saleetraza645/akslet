@@ -6,4 +6,5 @@
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 
 .editor-image-control{display:grid;grid-column:1/-1;gap:11px;min-width:0}.editor-upload-button{display:grid;min-height:78px;align-content:center;justify-items:start;gap:5px;padding:13px 15px;border:1px dashed #b8c8d1;border-radius:7px;background:#f8fbfc;color:#087f8d;cursor:pointer}.editor-upload-button:hover{border-color:#078b94;background:#f1faf9}.editor-upload-button input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}.editor-upload-button>span{font-size:.77rem;font-weight:700}.editor-upload-button small,.editor-image-help{color:#7a8795;font-size:.7rem}.editor-upload-button.is-uploading{opacity:.65;cursor:wait}.editor-image-help,.editor-image-error{margin:0}.editor-image-error{color:#a63535;font-size:.74rem}
+.admin-brand-icon img{width:29px;height:auto;object-fit:contain}
 .editor-image-preview{height:auto;max-height:none;aspect-ratio:16/10;object-fit:contain;background:#f3f5f8}
