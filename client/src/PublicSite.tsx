@@ -1048,7 +1048,6 @@ export function HomePage() {
       const result = await response.json() as { content?: SiteContent | null };
       if (mounted && result.content) {
         const nextContent = normalizeSiteContent(result.content);
-        nextContent.hero.points = [...DEFAULT_SITE_CONTENT.hero.points];
         setContent(nextContent);
       }
     }).catch((error: unknown) => {
