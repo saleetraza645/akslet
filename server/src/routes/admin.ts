@@ -8,7 +8,15 @@ import { SiteContent } from '../models/SiteContent.js';
 import { loadSiteContent } from '../services/siteContent.js';
 
 export const adminRouter = Router();
-const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false });
+const loginLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (_request, response) => {
+    response.status(429).json({ message: 'Too many sign-in attempts. Wait 15 minutes before trying again.' });
+  },
+});
 const loginSchema = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256) }).strict();
 const contentSchema = z.record(z.string(), z.unknown());
 
