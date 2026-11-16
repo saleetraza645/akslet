@@ -1,7 +1,7 @@
 import cors from 'cors';
 import express from 'express';
-import rateLimit from 'express-rate-limit';
-import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
+import * as helmetModule from 'helmet';
 import mongoose from 'mongoose';
 import { adminRouter } from './routes/admin.js';
 import { contactRouter } from './routes/contact.js';
@@ -31,7 +31,7 @@ const databaseStates: Record<number, string> = {
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(helmet());
+app.use(helmetModule.default());
 app.use(cors({
   origin: (origin, callback) => callback(null, !origin || allowedClientOrigins.has(origin)),
   credentials: true,
