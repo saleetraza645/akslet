@@ -1,13 +1,15 @@
+import { createRequire } from 'node:module';
 import cors from 'cors';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
-import * as helmetModule from 'helmet';
 import mongoose from 'mongoose';
 import { adminRouter } from './routes/admin.js';
 import { contactRouter } from './routes/contact.js';
 import { siteContentRouter } from './routes/siteContent.js';
 import { adminMediaRouter, siteMediaRouter } from './routes/siteMedia.js';
 import { suggestionsRouter } from './routes/suggestions.js';
+
+const helmet = createRequire(import.meta.url)('helmet') as () => express.RequestHandler;
 
 export const app = express();
 const configuredClientOrigins = (process.env.CLIENT_ORIGIN ?? '')
@@ -31,7 +33,7 @@ const databaseStates: Record<number, string> = {
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(helmetModule.default());
+app.use(helmet());
 app.use(cors({
   origin: (origin, callback) => callback(null, !origin || allowedClientOrigins.has(origin)),
   credentials: true,
