@@ -58,7 +58,19 @@ app.use('/api/contact', rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standard
 app.use('/api/suggestions', rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false }));
 
 app.get('/', (_request, response) => {
-  response.redirect(process.env.NODE_ENV === 'production' ? publicSiteUrl : 'http://localhost:5173');
+  if (process.env.NODE_ENV === 'production') {
+    response.redirect(publicSiteUrl);
+    return;
+  }
+
+  response.json({
+    name: 'akslet API',
+    status: 'ok',
+    database: databaseStates[mongoose.connection.readyState] ?? 'unknown',
+    health: '/api/health',
+    website: 'http://localhost:5173',
+    admin: 'http://localhost:5174',
+  });
 });
 
 app.get('/api/health', (_request, response) => {
