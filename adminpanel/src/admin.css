@@ -8,3 +8,26 @@
 .editor-image-control{display:grid;grid-column:1/-1;gap:11px;min-width:0}.editor-upload-button{display:grid;min-height:78px;align-content:center;justify-items:start;gap:5px;padding:13px 15px;border:1px dashed #b8c8d1;border-radius:7px;background:#f8fbfc;color:#087f8d;cursor:pointer}.editor-upload-button:hover{border-color:#078b94;background:#f1faf9}.editor-upload-button input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}.editor-upload-button>span{font-size:.77rem;font-weight:700}.editor-upload-button small,.editor-image-help{color:#7a8795;font-size:.7rem}.editor-upload-button.is-uploading{opacity:.65;cursor:wait}.editor-image-help,.editor-image-error{margin:0}.editor-image-error{color:#a63535;font-size:.74rem}
 .admin-brand-icon img{width:29px;height:auto;object-fit:contain}
 .editor-image-preview{height:auto;max-height:none;aspect-ratio:16/10;object-fit:contain;background:#f3f5f8}
+
+@media(max-width:650px){
+  .admin-shell{grid-template-columns:minmax(0,1fr)}
+  .admin-sidebar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;width:100%;min-width:0}
+  .admin-sidebar .admin-brand{min-width:0}
+  .admin-sidebar nav{grid-column:1/-1;grid-row:2;min-width:0;width:100%;max-width:100%}
+  .admin-view-site{position:static;top:auto;right:auto;grid-column:2;grid-row:1;justify-self:end;align-self:center;margin:0;padding:8px 0;border-top:0;white-space:nowrap}
+  .admin-topbar,.admin-topbar>div:first-child,.admin-top-actions,.admin-content-area,.admin-editor-card{min-width:0}
+}
+
+@media(max-width:400px){
+  .admin-sidebar{column-gap:8px;padding-inline:10px}
+  .admin-sidebar .admin-brand{gap:8px;letter-spacing:.08em}
+  .admin-view-site{gap:5px;font-size:.65rem}
+  .admin-topbar{flex-wrap:wrap;gap:8px;padding-inline:12px}
+  .admin-topbar>div:first-child{flex:1 1 145px}
+  .admin-top-actions{flex:0 1 auto}
+  .admin-user-chip{max-width:100px}
+  .admin-content-area{padding-inline:10px}
+  .admin-editor-card{padding:12px}
+  .editor-array-item{flex-wrap:wrap}
+  .editor-item-actions{flex-direction:row}
+}
