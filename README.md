@@ -43,7 +43,7 @@ Deploy the API from the repo root with `render.yaml` (build `npm install && npm 
 
 ## Admin Panel Deployment
 
-The admin panel is a separate app in `adminpanel/`. Deploy it as a second Netlify site from this repository and select `adminpanel/netlify.toml` as that site's config file. Set `ADMIN_PANEL_ORIGIN` in the Render API environment to the exact admin site origin (for example, `https://your-admin-panel.netlify.app`) so credentialed API requests and admin writes are allowed. The admin build uses `VITE_API_URL=https://akslet.onrender.com` and `VITE_PUBLIC_SITE_URL=https://aksletfrontend.netlify.app`; local overrides belong in `adminpanel/.env`. Open the admin using the separate site's URL, not the public site's `/razaadmin` path.
+The admin panel is a separate Render static site defined in `render.yaml`, built from `adminpanel/` and published from `adminpanel/dist`. Apply the Blueprint from the Render Dashboard to create `akslet-admin-panel`; it uses `VITE_API_URL=https://akslet.onrender.com` and links back to `https://akslet.vercel.app`. After the site is created, copy its exact `onrender.com` origin into `ADMIN_PANEL_ORIGIN` on the API web service in Render, then redeploy the API. Keep `CLIENT_ORIGIN` set to the exact public website origin. Admin login uses the API's configured `ADMIN_EMAIL` and `ADMIN_PASSWORD`; open the admin using its own Render URL, not the public site's `/razaadmin` path.
 
 ## Search Visibility
 
