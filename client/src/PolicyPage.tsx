@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
 import { POLICY_SLUGS, type PolicySlug } from './content/policyContent';
-import { apiAssetUrl, apiUrl } from './lib/api';
+import { apiAssetUrl, apiUrl, SITE_URL } from './lib/api';
 
-const siteUrl = 'https://aksletfrontend.netlify.app';
+const siteUrl = SITE_URL;
 
 function updateMeta(selector: string, key: string, value: string, attribute: 'name' | 'property'): void {
   let element = document.querySelector<HTMLMetaElement>(selector);

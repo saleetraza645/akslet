@@ -6,11 +6,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { LucideIcon } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { DEFAULT_SITE_CONTENT, FEATURED_TECHNOLOGIES, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
-import { apiAssetUrl, apiUrl, contactSchema, sendContactRequest, sendSuggestion, suggestionSchema, type ContactInput } from './lib/api';
+import { apiAssetUrl, apiUrl, SITE_URL, contactSchema, sendContactRequest, sendSuggestion, suggestionSchema, type ContactInput } from './lib/api';
 
 const serviceIcons: Record<string, LucideIcon> = { Code2, Smartphone, Zap, Cloud, Layers3, ArrowUpRight, Building2, Workflow, BadgeCheck };
 const socialIcons: Record<string, LucideIcon> = { Facebook, Github, Globe, Instagram, Linkedin, Youtube };
-const siteUrl = 'https://aksletfrontend.netlify.app';
+const siteUrl = SITE_URL;
 const heroBackgroundVideos = ['/hero-background-2.mp4', '/hero-background.mp4'] as const;
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 

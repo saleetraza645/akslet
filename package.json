@@ -2,7 +2,11 @@
   "name": "akslet-mern",
   "private": true,
   "version": "1.0.0",
-  "workspaces": ["client", "server", "adminpanel"],
+  "workspaces": [
+    "client",
+    "server",
+    "adminpanel"
+  ],
   "scripts": {
     "dev": "concurrently -k -n web,api,admin -c cyan,green,magenta \"npm:dev:web\" \"npm:dev:api\" \"npm:dev:admin\"",
     "dev:web": "npm run dev --workspace client",

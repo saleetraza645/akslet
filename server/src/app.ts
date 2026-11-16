@@ -9,21 +9,32 @@ import { siteContentRouter } from './routes/siteContent.js';
 import { adminMediaRouter, siteMediaRouter } from './routes/siteMedia.js';
 import { suggestionsRouter } from './routes/suggestions.js';
 
-const helmetMiddleware = (helmet as unknown as () => express.RequestHandler)();
+function splitOrigins(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}
 
-export const app = express();
-const configuredClientOrigins = (process.env.CLIENT_ORIGIN ?? '')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-const configuredAdminPanelOrigins = (process.env.ADMIN_PANEL_ORIGIN ?? '')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+const configuredClientOrigins = splitOrigins(process.env.CLIENT_ORIGIN);
+const configuredAdminPanelOrigins = splitOrigins(process.env.ADMIN_PANEL_ORIGIN);
+const publicSiteUrl = (
+  process.env.FRONTEND_URL
+  ?? configuredClientOrigins[0]
+  ?? 'https://aksletfrontend.netlify.app'
+).replace(/\/+$/, '');
 const developmentOrigins = process.env.NODE_ENV === 'production'
   ? []
   : ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5174', 'http://127.0.0.1:5174'];
-const allowedClientOrigins = new Set([...configuredClientOrigins, ...configuredAdminPanelOrigins, ...developmentOrigins]);
+const productionFallbackOrigins = process.env.NODE_ENV === 'production' && !configuredClientOrigins.length
+  ? [publicSiteUrl]
+  : [];
+const allowedClientOrigins = new Set([
+  ...configuredClientOrigins,
+  ...configuredAdminPanelOrigins,
+  ...developmentOrigins,
+  ...productionFallbackOrigins,
+]);
 const databaseStates: Record<number, string> = {
   0: 'disconnected',
   1: 'connected',
@@ -31,9 +42,13 @@ const databaseStates: Record<number, string> = {
   3: 'disconnecting',
 };
 
+export const app = express();
+
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(helmetMiddleware);
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+}));
 app.use(cors({
   origin: (origin, callback) => callback(null, !origin || allowedClientOrigins.has(origin)),
   credentials: true,
@@ -43,7 +58,7 @@ app.use('/api/contact', rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standard
 app.use('/api/suggestions', rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false }));
 
 app.get('/', (_request, response) => {
-  response.redirect('https://aksletfrontend.netlify.app');
+  response.redirect(process.env.NODE_ENV === 'production' ? publicSiteUrl : 'http://localhost:5173');
 });
 
 app.get('/api/health', (_request, response) => {
