@@ -74,7 +74,7 @@ function BrandMark() {
 }
 
 function getBrandImageUrl(name: string, logoUrl: string): string {
-  return apiAssetUrl(logoUrl) || (name === 'AKSLET' ? '/akslet-brand-logo.png' : '');
+  return apiAssetUrl(logoUrl) || (name === 'akslet' ? '/akslet-brand-logo.png' : '');
 }
 
 function Logo({ name, logoUrl }: { name: string; logoUrl: string }) {
@@ -193,7 +193,7 @@ function Header({ content }: { content: SiteContent }) {
           <button className="nav-more-trigger" type="button" aria-haspopup="true" aria-expanded={moreOpen} aria-controls="more-navigation" onClick={() => setMoreOpen(window.matchMedia('(max-width: 800px)').matches ? !moreOpen : true)}>More <ChevronDown size={14} aria-hidden="true" /></button>
           <ul className="nav-more-menu" id="more-navigation">
             <li><Link to="/process" onClick={() => { setMenuOpen(false); setMoreOpen(false); }}>Our process</Link></li>
-            <li><Link to="/why-akslet" onClick={() => { setMenuOpen(false); setMoreOpen(false); }}>Why AKSLET</Link></li>
+            <li><Link to="/why-akslet" onClick={() => { setMenuOpen(false); setMoreOpen(false); }}>Why akslet</Link></li>
           </ul>
         </li>
       </ul>
@@ -414,12 +414,12 @@ function AnimatedSectionTitle({ label, title, text, prefix, lines }: {
   </div>;
 }
 
-function WhyAksletSection({ whyAkslet }: { whyAkslet: SiteContent['whyAkslet'] }) {
+function WhyaksletSection({ whyakslet }: { whyakslet: SiteContent['whyakslet'] }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const titleLines = whyAkslet.title === 'A dependable engineering partner, not just a vendor.'
+  const titleLines = whyakslet.title === 'A dependable engineering partner, not just a vendor.'
     ? ['A dependable engineering partner,', 'not just a vendor.']
-    : [whyAkslet.title];
-  useSectionReveal(sectionRef, '.why-reveal', [whyAkslet], {
+    : [whyakslet.title];
+  useSectionReveal(sectionRef, '.why-reveal', [whyakslet], {
     eyebrow: '.why-eyebrow',
     heading: '.section-title-line-inner',
     description: '.why-description',
@@ -427,9 +427,9 @@ function WhyAksletSection({ whyAkslet }: { whyAkslet: SiteContent['whyAkslet'] }
 
   return <section ref={sectionRef} className="section why-section" id="why-akslet">
     <div className="page-wrap">
-      <AnimatedSectionTitle label={whyAkslet.eyebrow} title={whyAkslet.title} text={whyAkslet.description} prefix="why" lines={titleLines} />
+      <AnimatedSectionTitle label={whyakslet.eyebrow} title={whyakslet.title} text={whyakslet.description} prefix="why" lines={titleLines} />
       <div className="why-grid">
-        {whyAkslet.reasons.map((reason, index) => <article className="why-card why-reveal" key={`${reason.title}-${index}`}>
+        {whyakslet.reasons.map((reason, index) => <article className="why-card why-reveal" key={`${reason.title}-${index}`}>
           <span className="why-card-number">{String(index + 1).padStart(2, '0')}</span>
           <h3>{reason.title}</h3>
           <p>{reason.description}</p>
@@ -1089,7 +1089,7 @@ export function HomePage() {
 
     <ProcessSection process={content.process} />
     <IndustriesSection industries={content.industries} />
-    <WhyAksletSection whyAkslet={content.whyAkslet} />
+    <WhyaksletSection whyakslet={content.whyakslet} />
 
     <ProjectSection projects={content.projects} />
     <AboutSection about={content.about} />
@@ -1138,7 +1138,7 @@ export function HomePage() {
           <ul>
             <li><Link to="/services">Services</Link></li>
             <li><Link to="/process">Our process</Link></li>
-            <li><Link to="/why-akslet">Why AKSLET</Link></li>
+            <li><Link to="/why-akslet">Why akslet</Link></li>
             <li><Link to="/faq">FAQ</Link></li>
             <li><Link to="/contact">Contact</Link></li>
             <li><Link to="/suggestions">Share a suggestion</Link></li>

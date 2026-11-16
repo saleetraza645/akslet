@@ -30,5 +30,5 @@ suggestionsRouter.post('/', async (request, response) => {
     return;
   }
 
-  response.status(201).json({ message: 'Suggestion sent to AKSLET.' });
+  response.status(201).json({ message: 'Suggestion sent to akslet.' });
 });

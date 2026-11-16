@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronRight, Eye, EyeOff, Layers3, LoaderCircle, LogOut, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
+import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from '../../client/src/content/defaultSiteContent';
 import { apiAssetUrl, apiUrl } from './lib/api';
 import './admin.css';
+
+const publicSiteUrl = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://aksletfrontend.netlify.app';
 
 type EditorValue = string | number | boolean | null | EditorValue[] | { [key: string]: EditorValue };
 type PathPart = string | number;
@@ -38,7 +39,7 @@ function getAdminError(error: unknown, fallbackMessage: string): string {
 const sections = [
   ['brand', 'Brand & Navigation'], ['hero', 'Homepage Hero'], ['technology', 'Technology strip'],
   ['services', 'Services'], ['process', 'Our Process'], ['industries', 'Industries'],
-  ['whyAkslet', 'Why AKSLET'], ['projects', 'Projects'], ['about', 'About'], ['questions', 'Questions'],
+  ['whyakslet', 'Why akslet'], ['projects', 'Projects'], ['about', 'About'], ['questions', 'Questions'],
   ['callToAction', 'Call to action'], ['contact', 'Contact form'], ['suggestions', 'Suggestions'], ['footer', 'Footer'], ['policies', 'Policies'],
 ] as const;
 
@@ -70,7 +71,7 @@ function blankItem(path: PathPart[]): EditorValue {
   if ((key === 'paragraphs' || key === 'items') && path.includes('policies')) return '';
   if (key === 'principles') return { number: '', title: '', description: '' };
   if (key === 'steps' && path.includes('process')) return { number: '', title: '', description: '' };
-  if (key === 'reasons' && path.includes('whyAkslet')) return { title: '', description: '' };
+  if (key === 'reasons' && path.includes('whyakslet')) return { title: '', description: '' };
   if (key === 'navigation') return { label: '', target: '' };
   if (key === 'socialLinks') return { label: '', url: '', icon: 'Globe', iconImageUrl: '' };
   if (key === 'extraQuestions') return { label: '', type: 'text', options: [], required: false };
@@ -194,7 +195,7 @@ export function AdminPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    document.title = 'Admin Panel | AKSLET';
+    document.title = 'Admin Panel | akslet';
     let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (!robots) {
       robots = document.createElement('meta');
@@ -284,7 +285,7 @@ export function AdminPage() {
   if (checkingSession) return <main className="admin-loading"><LoaderCircle className="spin" size={22} />Checking admin session</main>;
 
   if (!authenticated) return <main className="admin-login-page">
-    <div className="admin-login-aside"><Link className="admin-brand" to="/"><span className="admin-brand-icon">A</span>AKSLET</Link><div><span className="admin-kicker">SITE CONTROL / PRIVATE</span><h1>Your website,<br />under your control.</h1><p>Update copy, media and sections without editing code.</p></div><Link className="admin-back-link" to="/"><ArrowLeft size={16} />Back to website</Link></div>
+    <div className="admin-login-aside"><a className="admin-brand" href={publicSiteUrl}><span className="admin-brand-icon">A</span>akslet</a><div><span className="admin-kicker">SITE CONTROL / PRIVATE</span><h1>Your website,<br />under your control.</h1><p>Update copy, media and sections without editing code.</p></div><a className="admin-back-link" href={publicSiteUrl}><ArrowLeft size={16} />Back to website</a></div>
     <section className="admin-login-panel"><div className="admin-login-box"><span className="admin-login-icon"><ShieldCheck size={23} /></span><span className="admin-kicker">ADMIN ACCESS</span><h2>Sign in</h2><p>Use your configured administrator credentials.</p>
       <form onSubmit={handleLogin} className="admin-login-form"><label>Email<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>Password<span className="admin-password-wrap"><input type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>{notice.text && <p className={`admin-notice ${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.text}</p>}<button className="admin-primary-button" type="submit">Continue <ChevronRight size={17} /></button></form>
       <p className="admin-security-note"><ShieldCheck size={14} />Stay Safe , Stay Secure , Stay Confident, Stay Humble.</p>
@@ -293,7 +294,7 @@ export function AdminPage() {
 
   const selected = content[activeSection as keyof SiteContent] as unknown as EditorValue;
   return <main className="admin-shell">
-    <aside className="admin-sidebar"><Link className="admin-brand" to="/"><span className="admin-brand-icon">A</span>AKSLET<span className="admin-console-label">CMS</span></Link><p className="admin-side-caption">WEBSITE CONTENT</p><nav aria-label="Content sections">{sections.map(([key, label]) => <button key={key} className={activeSection === key ? 'active' : ''} type="button" onClick={() => setActiveSection(key)}><Layers3 size={16} />{label}<ChevronRight size={14} /></button>)}</nav><Link className="admin-view-site" to="/"><ArrowLeft size={16} />View public website</Link></aside>
+    <aside className="admin-sidebar"><a className="admin-brand" href={publicSiteUrl}><span className="admin-brand-icon">A</span>akslet<span className="admin-console-label">CMS</span></a><p className="admin-side-caption">WEBSITE CONTENT</p><nav aria-label="Content sections">{sections.map(([key, label]) => <button key={key} className={activeSection === key ? 'active' : ''} type="button" onClick={() => setActiveSection(key)}><Layers3 size={16} />{label}<ChevronRight size={14} /></button>)}</nav><a className="admin-view-site" href={publicSiteUrl}><ArrowLeft size={16} />View public website</a></aside>
     <section className="admin-workspace"><header className="admin-topbar"><div><span className="admin-kicker">CONTENT MANAGER</span><h1>Edit your website</h1></div><div className="admin-top-actions"><span className="admin-user-chip">{email}</span><button className="admin-icon-button" type="button" title="Sign out" aria-label="Sign out" onClick={logout}><LogOut size={17} /></button></div></header>
       <div className="admin-content-area"><div className="admin-editor-heading"><div><span className="admin-kicker">SECTION / {String(sections.findIndex(([key]) => key === activeSection) + 1).padStart(2, '0')}</span><h2>{sections.find(([key]) => key === activeSection)?.[1]}</h2><p>Edit the fields below, then save to publish your changes.</p></div><button className="admin-primary-button" type="button" onClick={saveContent} disabled={saving}>{saving ? <LoaderCircle className="spin" size={16} /> : <Save size={16} />}{saving ? 'Saving…' : 'Save changes'}</button></div>
         {notice.text && <p className={`admin-notice admin-work-notice ${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.kind === 'success' && <Check size={16} />}{notice.text}</p>}

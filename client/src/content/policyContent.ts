@@ -25,15 +25,15 @@ const updatedAt = 'November 13, 2026';
 export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
   'privacy-policy': {
     title: 'Privacy Policy',
-    description: 'How AKSLET collects, uses, stores, protects, and shares personal information through its website.',
+    description: 'How akslet collects, uses, stores, protects, and shares personal information through its website.',
     updatedAt,
     sections: [
       {
         heading: '1. Introduction',
         paragraphs: [
-          'AKSLET ("we", "us", or "our") respects your privacy and is committed to handling personal information responsibly.',
+          'akslet ("we", "us", or "our") respects your privacy and is committed to handling personal information responsibly.',
           'This Privacy Policy explains how we collect, use, store, protect, and share information when you visit our website, submit an inquiry, send us a suggestion, or communicate with us.',
-          'This policy applies to the AKSLET website and its associated contact and suggestion forms. Specific software products and client projects may have separate privacy notices and agreements.',
+          'This policy applies to the akslet website and its associated contact and suggestion forms. Specific software products and client projects may have separate privacy notices and agreements.',
         ],
       },
       {
@@ -116,7 +116,7 @@ export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '6. International Data Processing',
         paragraphs: [
-          'AKSLET may work with clients and service providers in different countries. As a result, personal information may be processed or stored outside your country of residence.',
+          'akslet may work with clients and service providers in different countries. As a result, personal information may be processed or stored outside your country of residence.',
           'Where applicable laws require safeguards for international transfers, we will use an appropriate transfer mechanism or other legally recognized safeguards.',
         ],
       },
@@ -188,27 +188,27 @@ export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '13. Contact Us',
         paragraphs: [
-          'For privacy-related questions, requests, or concerns, contact AKSLET at info@akslet.com or visit https://aksletfrontend.netlify.app.',
+          'For privacy-related questions, requests, or concerns, contact akslet at info@akslet.com or visit https://aksletfrontend.netlify.app.',
         ],
       },
     ],
   },
   'terms-of-service': {
     title: 'Terms of Service',
-    description: 'Terms governing access to and use of the AKSLET website.',
+    description: 'Terms governing access to and use of the akslet website.',
     updatedAt,
     sections: [
       {
         heading: '1. Introduction',
         paragraphs: [
-          'Welcome to AKSLET. These Terms of Service ("Terms") govern your access to and use of the AKSLET website, including its pages, content, contact forms, and related website features.',
+          'Welcome to akslet. These Terms of Service ("Terms") govern your access to and use of the akslet website, including its pages, content, contact forms, and related website features.',
           'By accessing or using this website, you agree to these Terms. If you do not agree, please discontinue using the website.',
         ],
       },
       {
-        heading: '2. About AKSLET',
+        heading: '2. About akslet',
         paragraphs: [
-          'AKSLET is a software engineering and technology services brand focused on designing, developing, integrating, and maintaining digital products and software solutions.',
+          'akslet is a software engineering and technology services brand focused on designing, developing, integrating, and maintaining digital products and software solutions.',
           'Our website provides general information about our capabilities, services, projects, and ways to contact our team. Information published on this website does not constitute a binding project offer unless expressly confirmed in a separate written agreement.',
         ],
       },
@@ -223,14 +223,14 @@ export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
           'Interfere with website functionality or security.',
           'Submit misleading, fraudulent, or malicious information.',
           'Use automated methods to overload or disrupt the website.',
-          'Violate the rights of AKSLET or other parties.',
+          'Violate the rights of akslet or other parties.',
         ],
       },
       {
         heading: '4. Services and Project Engagements',
         paragraphs: [
-          'AKSLET may provide the services listed below. The availability, scope, pricing, and delivery of these services depend on project requirements and mutual agreement.',
-          'Submitting a contact form, requesting a quotation, or scheduling a discussion does not create a contractual relationship or guarantee that AKSLET will accept the project. All actual project engagements must be governed by a separate written agreement, proposal, or statement of work.',
+          'akslet may provide the services listed below. The availability, scope, pricing, and delivery of these services depend on project requirements and mutual agreement.',
+          'Submitting a contact form, requesting a quotation, or scheduling a discussion does not create a contractual relationship or guarantee that akslet will accept the project. All actual project engagements must be governed by a separate written agreement, proposal, or statement of work.',
         ],
         items: [
           'Web application development.',
@@ -264,12 +264,12 @@ export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '6. Intellectual Property',
         paragraphs: [
-          'Unless otherwise stated, website content is owned by AKSLET or used under appropriate permission or license. You may view and access website content for personal and business reference.',
+          'Unless otherwise stated, website content is owned by akslet or used under appropriate permission or license. You may view and access website content for personal and business reference.',
           'You must not reproduce, redistribute, modify, commercially exploit, or republish protected website content without prior written permission from the relevant rights holder, except where permitted by applicable law.',
           'Ownership of software, designs, and deliverables created for clients is determined by the applicable project agreement.',
         ],
         items: [
-          'AKSLET branding and logos.',
+          'akslet branding and logos.',
           'Website designs and layouts.',
           'Original graphics and visual materials.',
           'Text, descriptions, and illustrations.',
@@ -292,7 +292,7 @@ export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '8. Third-Party Services and Links',
         paragraphs: [
-          'Our website may reference or link to third-party websites, software, platforms, and services. These services are independently operated and are subject to their own terms, privacy policies, and availability. AKSLET is not responsible for third-party content, services, policies, or systems that we do not control.',
+          'Our website may reference or link to third-party websites, software, platforms, and services. These services are independently operated and are subject to their own terms, privacy policies, and availability. akslet is not responsible for third-party content, services, policies, or systems that we do not control.',
         ],
       },
       {
@@ -305,7 +305,7 @@ export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '10. Limitation of Liability',
         paragraphs: [
-          'To the maximum extent permitted by applicable law, AKSLET will not be responsible for indirect, incidental, special, or consequential losses arising from the use of, or inability to use, this website.',
+          'To the maximum extent permitted by applicable law, akslet will not be responsible for indirect, incidental, special, or consequential losses arising from the use of, or inability to use, this website.',
           'Nothing in these Terms excludes or limits liability where such exclusion or limitation is prohibited by applicable law. These website Terms do not replace the liability provisions of a separately signed client agreement.',
         ],
       },
@@ -344,20 +344,20 @@ export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '15. Contact',
         paragraphs: [
-          'For questions regarding these Terms, contact AKSLET at info@akslet.com or visit https://aksletfrontend.netlify.app.',
+          'For questions regarding these Terms, contact akslet at info@akslet.com or visit https://aksletfrontend.netlify.app.',
         ],
       },
     ],
   },
   'cookie-policy': {
     title: 'Cookie Policy',
-    description: 'How AKSLET uses cookies and similar technologies on its website.',
+    description: 'How akslet uses cookies and similar technologies on its website.',
     updatedAt,
     sections: [
       {
         heading: '1. Introduction',
         paragraphs: [
-          'This Cookie Policy explains how AKSLET uses cookies and similar technologies when you visit our website.',
+          'This Cookie Policy explains how akslet uses cookies and similar technologies when you visit our website.',
           'We believe in transparency and aim to use only the technologies necessary to operate, secure, and maintain our website.',
         ],
       },
@@ -385,7 +385,7 @@ export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
         heading: '4. Third-Party Resources',
         paragraphs: [
           'Our website may load certain resources from external providers. For example, Google Fonts may be requested from Google-operated servers to display website typography.',
-          'When your browser requests an external resource, the provider may receive technical information such as your IP address, browser details, and request information. This external resource request is not itself an advertising or analytics cookie set by AKSLET.',
+          'When your browser requests an external resource, the provider may receive technical information such as your IP address, browser details, and request information. This external resource request is not itself an advertising or analytics cookie set by akslet.',
           'Third-party providers operate under their own privacy policies and terms.',
         ],
       },
@@ -417,28 +417,28 @@ export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '8. Contact Us',
         paragraphs: [
-          'If you have questions about our cookie practices, contact AKSLET at info@akslet.com or visit https://aksletfrontend.netlify.app.',
+          'If you have questions about our cookie practices, contact akslet at info@akslet.com or visit https://aksletfrontend.netlify.app.',
         ],
       },
     ],
   },
   'acceptable-use-policy': {
     title: 'Acceptable Use Policy',
-    description: 'Permitted and prohibited uses of the AKSLET website and its forms.',
+    description: 'Permitted and prohibited uses of the akslet website and its forms.',
     updatedAt,
     sections: [
       {
         heading: '1. Introduction',
         paragraphs: [
-          'This Acceptable Use Policy ("Policy") explains the activities permitted and prohibited when accessing or using the AKSLET website.',
+          'This Acceptable Use Policy ("Policy") explains the activities permitted and prohibited when accessing or using the akslet website.',
           'Our objective is to maintain a secure, reliable, and professional online environment for visitors, prospective clients, and business partners.',
-          'This Policy applies to the public AKSLET website, including its contact forms, suggestion forms, and related website functionality. Separate agreements and acceptable-use requirements may apply to individual software products, hosted services, or client projects.',
+          'This Policy applies to the public akslet website, including its contact forms, suggestion forms, and related website functionality. Separate agreements and acceptable-use requirements may apply to individual software products, hosted services, or client projects.',
         ],
       },
       {
         heading: '2. Permitted Use',
         paragraphs: [
-          'You may use the AKSLET website for lawful purposes, including the activities listed below. You are responsible for ensuring that your use of the website complies with applicable laws and these requirements.',
+          'You may use the akslet website for lawful purposes, including the activities listed below. You are responsible for ensuring that your use of the website complies with applicable laws and these requirements.',
         ],
         items: [
           'Learning about our company and services.',
@@ -484,7 +484,7 @@ export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
         paragraphs: ['You must not:'],
         items: [
           'Copy, redistribute, or commercially exploit protected website content without authorization.',
-          'Use AKSLET branding, logos, or materials in a misleading manner.',
+          'Use akslet branding, logos, or materials in a misleading manner.',
           'Infringe copyright, trademark, or other intellectual property rights.',
         ],
       },
@@ -556,7 +556,7 @@ export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '10. Contact Us',
         paragraphs: [
-          'For questions, concerns, or reports regarding this Policy, contact AKSLET at info@akslet.com or visit https://aksletfrontend.netlify.app.',
+          'For questions, concerns, or reports regarding this Policy, contact akslet at info@akslet.com or visit https://aksletfrontend.netlify.app.',
         ],
       },
     ],

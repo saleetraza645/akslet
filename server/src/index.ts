@@ -5,14 +5,14 @@ import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { app } from './app.js';
 
-dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../../.env') });
+dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env') });
 
 const mongoDnsServers = process.env.MONGODB_DNS_SERVERS?.split(',').map((server) => server.trim()).filter(Boolean);
 if (mongoDnsServers?.length) setServers(mongoDnsServers);
 
 const port = Number(process.env.API_PORT ?? 4000);
 const server = app.listen(port, () => {
-  console.log(`AKSLET API listening on http://localhost:${port}`);
+  console.log(`akslet API listening on http://localhost:${port}`);
 });
 
 if (process.env.MONGODB_URI) {

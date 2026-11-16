@@ -14,10 +14,14 @@ const configuredClientOrigins = (process.env.CLIENT_ORIGIN ?? '')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+const configuredAdminPanelOrigins = (process.env.ADMIN_PANEL_ORIGIN ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 const developmentOrigins = process.env.NODE_ENV === 'production'
   ? []
-  : ['http://localhost:5173', 'http://127.0.0.1:5173'];
-const allowedClientOrigins = new Set([...configuredClientOrigins, ...developmentOrigins]);
+  : ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5174', 'http://127.0.0.1:5174'];
+const allowedClientOrigins = new Set([...configuredClientOrigins, ...configuredAdminPanelOrigins, ...developmentOrigins]);
 const databaseStates: Record<number, string> = {
   0: 'disconnected',
   1: 'connected',

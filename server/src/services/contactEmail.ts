@@ -28,10 +28,10 @@ function createTransporter(): { transporter: Transporter; fromAddress: string } 
 export async function sendContactEmail(contact: ContactInput, recipient = contactInbox): Promise<void> {
   const { transporter, fromAddress } = createTransporter();
   await transporter.sendMail({
-    from: { name: 'AKSLET Website', address: fromAddress },
+    from: { name: 'akslet Website', address: fromAddress },
     to: recipient,
     replyTo: contact.email,
-    subject: `New ${contact.type} inquiry from the AKSLET website`,
+    subject: `New ${contact.type} inquiry from the akslet website`,
     text: [
       'A new project inquiry was submitted on akslet.com.',
       '',
@@ -49,10 +49,10 @@ export async function sendContactEmail(contact: ContactInput, recipient = contac
 export async function sendSuggestionEmail(suggestion: { name: string; email: string; message: string }): Promise<void> {
   const { transporter, fromAddress } = createTransporter();
   await transporter.sendMail({
-    from: { name: 'AKSLET Website', address: fromAddress },
+    from: { name: 'akslet Website', address: fromAddress },
     to: suggestionInbox,
     ...(suggestion.email ? { replyTo: suggestion.email } : {}),
-    subject: 'New website suggestion for AKSLET',
+    subject: 'New website suggestion for akslet',
     text: [
       'A visitor shared a suggestion on akslet.com.',
       '',

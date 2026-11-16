@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 export function NotFoundPage() {
   useEffect(() => {
-    document.title = 'Page not found | AKSLET';
+    document.title = 'Page not found | akslet';
     let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (!robots) {
       robots = document.createElement('meta');

@@ -12,7 +12,7 @@ export const FEATURED_TECHNOLOGIES = [
 
 export const DEFAULT_SITE_CONTENT = {
   brand: {
-    name: 'AKSLET',
+    name: 'akslet',
     email: 'info@akslet.com',
     logoUrl: '',
     navigation: [
@@ -28,7 +28,7 @@ export const DEFAULT_SITE_CONTENT = {
     title: 'Modern software,',
     highlight: 'engineered to scale',
     tail: 'with your business.',
-    description: 'AKSLET designs and builds web platforms, mobile apps and cloud systems for companies that need software they can rely on, from first prototype to production.',
+    description: 'akslet designs and builds web platforms, mobile apps and cloud systems for companies that need software they can rely on, from first prototype to production.',
     primaryCta: 'Discuss your project',
     secondaryCta: 'View our work',
     points: ['Web & mobile apps', 'Cloud & AI integration', 'Design-led delivery'],
@@ -66,7 +66,7 @@ export const DEFAULT_SITE_CONTENT = {
   projects: {
     eyebrow: 'Selected work / 02',
     title: 'Products shaped around real operations.',
-    description: 'Explore the software products and digital experiences AKSLET can help your business build.',
+    description: 'Explore the software products and digital experiences akslet can help your business build.',
     sampleNote: '',
     items: [
       { category: 'Wedding photography & film', title: 'Pioneer Media', description: 'A Hudson Valley wedding photography and videography team capturing candid, cinematic celebrations across New York, New Jersey, Connecticut, and worldwide.', tags: ['Wedding Photography', 'Wedding Films', 'Hudson Valley'], kind: 'dashboard', imageUrl: 'https://pioneerpd.com/wp-content/uploads/2023/09/Pioneer-Media-Home-page-2-scaled.jpeg', liveUrl: 'https://pioneerpd.com/' },
@@ -94,8 +94,8 @@ export const DEFAULT_SITE_CONTENT = {
     eyebrow: 'Who we work with',
     items: ['SaaS & technology', 'Healthcare', 'Financial services', 'E-commerce & retail', 'Education', 'Logistics & supply chain', 'Professional services'],
   },
-  whyAkslet: {
-    eyebrow: 'The AKSLET difference / 05',
+  whyakslet: {
+    eyebrow: 'The akslet difference / 05',
     title: 'A dependable engineering partner, not just a vendor.',
     description: 'Good software comes from clear decisions, open collaboration, and care that continues after launch.',
     reasons: [
@@ -106,10 +106,10 @@ export const DEFAULT_SITE_CONTENT = {
     ],
   },
   about: {
-    eyebrow: 'About AKSLET / 06',
+    eyebrow: 'About akslet / 06',
     title: 'A small senior team that treats your product like its own.',
     paragraphs: [
-      'AKSLET is a software studio focused on building dependable products for growing companies. We keep teams small, communication direct and scope honest, so you always know what is being built and why.',
+      'akslet is a software studio focused on building dependable products for growing companies. We keep teams small, communication direct and scope honest, so you always know what is being built and why.',
       'We work with founders and internal product teams, and we stay involved after launch because that is where software proves itself.',
     ],
     linkText: 'Meet your engineering partner',
@@ -195,7 +195,7 @@ export type SiteContent = {
   projects: { eyebrow: string; title: string; description: string; sampleNote: string; items: { category: string; title: string; description: string; tags: string[]; kind: string; imageUrl: string; liveUrl: string }[] };
   process: { eyebrow: string; title: string; description: string; steps: { number: string; title: string; description: string }[] };
   industries: { eyebrow: string; items: string[] };
-  whyAkslet: { eyebrow: string; title: string; description: string; reasons: { title: string; description: string }[] };
+  whyakslet: { eyebrow: string; title: string; description: string; reasons: { title: string; description: string }[] };
   about: { eyebrow: string; title: string; paragraphs: string[]; linkText: string; principles: { number: string; title: string; description: string }[] };
   questions: { eyebrow: string; title: string; items: { question: string; answer: string }[] };
   callToAction: { eyebrow: string; title: string; description: string; button: string };

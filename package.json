@@ -2,14 +2,15 @@
   "name": "akslet-mern",
   "private": true,
   "version": "1.0.0",
-  "workspaces": ["client", "server"],
+  "workspaces": ["client", "server", "adminpanel"],
   "scripts": {
-    "dev": "concurrently -k -n web,api -c cyan,green \"npm:dev:web\" \"npm:dev:api\"",
+    "dev": "concurrently -k -n web,api,admin -c cyan,green,magenta \"npm:dev:web\" \"npm:dev:api\" \"npm:dev:admin\"",
     "dev:web": "npm run dev --workspace client",
     "dev:api": "npm run dev --workspace server",
-    "build": "npm run build --workspace client && npm run build --workspace server",
-    "typecheck": "npm run typecheck --workspace client && npm run typecheck --workspace server",
-    "lint": "npm run lint --workspace client && npm run lint --workspace server",
+    "dev:admin": "npm run dev --workspace adminpanel",
+    "build": "npm run build --workspace client && npm run build --workspace server && npm run build --workspace adminpanel",
+    "typecheck": "npm run typecheck --workspace client && npm run typecheck --workspace server && npm run typecheck --workspace adminpanel",
+    "lint": "npm run lint --workspace client && npm run lint --workspace server && npm run lint --workspace adminpanel",
     "start": "npm run start --workspace server"
   },
   "devDependencies": {

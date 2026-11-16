@@ -66,5 +66,5 @@ contactRouter.post('/', asyncHandler(async (request, response) => {
     }
   }
 
-  response.status(201).json({ message: 'Contact request sent to AKSLET.' });
+  response.status(201).json({ message: 'Contact request sent to akslet.' });
 }));
