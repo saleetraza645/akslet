@@ -4,7 +4,7 @@ import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { LucideIcon } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
 import { apiAssetUrl, apiUrl, SITE_URL, contactSchema, sendContactRequest, type ContactInput } from './lib/api';
 
@@ -662,10 +662,10 @@ function SiteLayout({ content, children }: { content: SiteContent; children: Rea
       window.requestAnimationFrame(() => {
         document.querySelector(location.hash)?.scrollIntoView({ block: 'start', behavior: 'instant' });
       });
-    } else if (location.state !== 'scroll-route-update') {
+    } else if (!['/services', '/contact'].includes(location.pathname)) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-  }, [location.key, location.hash, location.state]);
+  }, [location.key, location.hash, location.pathname]);
 
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
@@ -693,9 +693,6 @@ function usePageMetadata(content: SiteContent, title: string, description: strin
 export function HomePage() {
   const content = useSiteContent();
   const location = useLocation();
-  const navigate = useNavigate();
-  const locationRef = useRef(location.pathname);
-  locationRef.current = location.pathname;
   const [heroVideoIndex, setHeroVideoIndex] = useState<0 | 1>(0);
   const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const heroRef = useRef<HTMLElement>(null);
@@ -738,48 +735,7 @@ export function HomePage() {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timeout);
     };
-  }, [location.pathname]);
-
-  useEffect(() => {
-    const directPath = ['/services', '/contact'].includes(location.pathname) ? location.pathname : null;
-    let frame = 0;
-    let directLock = Boolean(directPath);
-    let skipInitialCheck = true;
-    const updateRouteFromScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        if (skipInitialCheck) {
-          skipInitialCheck = false;
-          frame = 0;
-          return;
-        }
-        if (directLock) {
-          const target = document.getElementById(directPath === '/services' ? 'services' : 'contact');
-          if (target && Math.abs(target.getBoundingClientRect().top) < 260) directLock = false;
-          frame = 0;
-          return;
-        }
-        const marker = Math.min(window.innerHeight * 0.8, 560);
-        let nextPath = '/';
-        const services = document.getElementById('services');
-        const contact = document.getElementById('contact');
-        if (services && services.getBoundingClientRect().top <= marker) nextPath = '/services';
-        if (contact && contact.getBoundingClientRect().top <= marker) nextPath = '/contact';
-
-        if (locationRef.current !== nextPath) {
-          navigate(nextPath, { replace: true, preventScrollReset: true, state: 'scroll-route-update' });
-          locationRef.current = nextPath;
-        }
-        frame = 0;
-      });
-    };
-    updateRouteFromScroll();
-    window.addEventListener('scroll', updateRouteFromScroll, { passive: true });
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', updateRouteFromScroll);
-    };
-  }, [location.pathname, navigate]);
+  }, [location.pathname, location.key]);
 
   useEffect(() => updateHomeSeo(content), [content]);
 
