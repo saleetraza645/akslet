@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 
 export function NotFoundPage() {
   useEffect(() => {
@@ -17,7 +18,7 @@ export function NotFoundPage() {
       <div>
         <p className="eyebrow-label">404 / Not found</p>
         <h1 className="mt-4 font-display text-4xl font-semibold">This page is off the map.</h1>
-        <a className="button button-primary mt-8" href="/home">Return home</a>
+        <Link className="button button-primary mt-8" to="/">Return home</Link>
       </div>
     </main>
   );

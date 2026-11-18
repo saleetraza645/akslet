@@ -1,14 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Building2, Check, ChevronDown, Cloud, Code2, Facebook, Github, Globe, Instagram, Layers3, Linkedin, Menu, MessageSquareText, Smartphone, Workflow, X, Youtube, Zap } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
+import { ArrowRight, ArrowUpRight, BadgeCheck, Building2, Check, Cloud, Code2, Facebook, Github, Globe, Instagram, Layers3, Linkedin, Menu, MessageSquareText, Smartphone, Workflow, X, Youtube, Zap } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { LucideIcon } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { DEFAULT_SITE_CONTENT, FEATURED_TECHNOLOGIES, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
-import { apiAssetUrl, apiUrl, SITE_URL, contactSchema, sendContactRequest, sendSuggestion, suggestionSchema, type ContactInput } from './lib/api';
+import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
+import { apiAssetUrl, apiUrl, SITE_URL, contactSchema, sendContactRequest, type ContactInput } from './lib/api';
 
-const serviceIcons: Record<string, LucideIcon> = { Code2, Smartphone, Zap, Cloud, Layers3, ArrowUpRight, Building2, Workflow, BadgeCheck };
+const serviceIcons: Record<string, LucideIcon> = { Code2, Smartphone, Zap, Cloud, Layers3, ArrowUpRight, Building2, Workflow, BadgeCheck, Globe };
 const socialIcons: Record<string, LucideIcon> = { Facebook, Github, Globe, Instagram, Linkedin, Youtube };
 const siteUrl = SITE_URL;
 const heroBackgroundVideos = ['/hero-background-2.mp4', '/hero-background.mp4'] as const;
@@ -77,38 +77,21 @@ function getBrandImageUrl(name: string, logoUrl: string): string {
   return apiAssetUrl(logoUrl) || (name.toLowerCase() === 'akslet' ? '/akslet-brand-logo.png' : '');
 }
 
-function Logo({ name, logoUrl }: { name: string; logoUrl: string }) {
-  const imageUrl = getBrandImageUrl(name, logoUrl);
-  return <Link className="logo" to="/home" aria-label={`${name} home`}>{imageUrl ? <img className="site-logo-image" src={imageUrl} alt="" /> : <BrandMark />}<span>{name}</span></Link>;
+function getNavigationPath(target: string): string {
+  const section = target.replace(/^#/, '').replace(/^\/+/, '');
+  if (section === 'home') return '/';
+  if (section === 'work') return '/work';
+  if (section === 'about') return '/about';
+  return `/#${section}`;
 }
 
-function useAnimateHeroPointsOnUpdate(heroRef: RefObject<HTMLElement | null>, points: string[]) {
-  const previousPoints = useRef(points);
-
-  useLayoutEffect(() => {
-    if (previousPoints.current === points) return;
-    previousPoints.current = points;
-    const hero = heroRef.current;
-    if (!hero) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const items = gsap.utils.toArray<HTMLElement>('.hero-points li', hero);
-    if (!items.length) return;
-
-    const animation = gsap.fromTo(items, { autoAlpha: 0, y: 8 }, {
-      autoAlpha: 1,
-      y: 0,
-      duration: 0.3,
-      stagger: 0,
-      ease: 'power2.out',
-      overwrite: true,
-    });
-    return () => { animation.kill(); };
-  }, [heroRef, points]);
+function Logo({ name, logoUrl }: { name: string; logoUrl: string }) {
+  const imageUrl = getBrandImageUrl(name, logoUrl);
+  return <Link className="logo" to="/" aria-label={`${name} home`}>{imageUrl ? <img className="site-logo-image" src={imageUrl} alt="" /> : <BrandMark />}<span>{name}</span></Link>;
 }
 
 function Header({ content }: { content: SiteContent }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLAnchorElement>(null);
 
@@ -169,10 +152,7 @@ function Header({ content }: { content: SiteContent }) {
       });
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false);
-        setMoreOpen(false);
-      }
+      if (event.key === 'Escape') setMenuOpen(false);
     };
     updateHeader();
     window.addEventListener('scroll', updateHeader, { passive: true });
@@ -188,16 +168,8 @@ function Header({ content }: { content: SiteContent }) {
     <Logo name={content.brand.name} logoUrl={content.brand.logoUrl} />
     <button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
     <nav id="primary-navigation" className={`nav-panel ${menuOpen ? 'nav-panel-open' : ''}`} aria-label="Primary navigation">
-      <ul className="nav-links">{content.brand.navigation.map((item, index) => <li key={`${item.target}-${index}`}><Link to={`/${item.target.replace(/^#/, '')}`} onClick={() => { setMenuOpen(false); setMoreOpen(false); }}>{item.label}</Link></li>)}
-        <li className={`nav-more ${moreOpen ? 'nav-more-open' : ''}`} onPointerEnter={(event) => { if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 801px)').matches) setMoreOpen(true); }} onPointerLeave={(event) => { if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 801px)').matches && !event.currentTarget.contains(document.activeElement)) setMoreOpen(false); }} onFocus={(event) => { if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) setMoreOpen(true); }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMoreOpen(false); }}>
-          <button className="nav-more-trigger" type="button" aria-haspopup="true" aria-expanded={moreOpen} aria-controls="more-navigation" onClick={() => setMoreOpen(window.matchMedia('(max-width: 800px)').matches ? !moreOpen : true)}>More <ChevronDown size={14} aria-hidden="true" /></button>
-          <ul className="nav-more-menu" id="more-navigation">
-            <li><Link to="/process" onClick={() => { setMenuOpen(false); setMoreOpen(false); }}>Our process</Link></li>
-            <li><Link to="/why-akslet" onClick={() => { setMenuOpen(false); setMoreOpen(false); }}>Why akslet</Link></li>
-          </ul>
-        </li>
-      </ul>
-      <Link ref={ctaRef} className="button button-primary button-small nav-cta" to="/contact" onClick={() => setMenuOpen(false)} onPointerEnter={() => animateCta(1.04)} onPointerLeave={() => animateCta(1)} onPointerDown={() => animateCta(0.98)} onPointerUp={() => animateCta(1.04)}>{content.hero.primaryCta}<ArrowUpRight size={15} /></Link>
+      <ul className="nav-links">{content.brand.navigation.map((item, index) => <li key={`${item.target}-${index}`}><Link to={getNavigationPath(item.target)} onClick={() => setMenuOpen(false)}>{item.label}</Link></li>)}</ul>
+      <Link ref={ctaRef} className="button button-primary button-small nav-cta" to="/#contact" onClick={() => setMenuOpen(false)} onPointerEnter={() => animateCta(1.04)} onPointerLeave={() => animateCta(1)} onPointerDown={() => animateCta(0.98)} onPointerUp={() => animateCta(1.04)}>{content.hero.primaryCta}<ArrowUpRight size={15} /></Link>
     </nav>
   </div></header>;
 }
@@ -207,63 +179,109 @@ function HeroArtwork({ brand }: { brand: SiteContent['brand'] }) {
   return <div className="hero-art" aria-hidden="true"><div className="hero-cyan-glow" /><div className="hero-core-orbit" /><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
     <div className="stack-card stack-bottom"><span>DATA LAYER</span><div className="stack-lines"><i /><i /><i /></div><b>MongoDB · Redis</b></div>
     <div className="stack-card stack-mid"><span>APPLICATION</span><div className="stack-mid-content"><Code2 size={26} /><div><i /><i /></div></div><b>React · Node.js</b></div>
-    <div className="stack-card stack-top"><span>PRODUCT SYSTEM</span><div className="stack-top-mark">{imageUrl ? <img className="site-logo-image" src={imageUrl} alt="" /> : <BrandMark />}</div><b>Built to scale</b></div><div className="art-caption"><span className="status-dot" /> DEPENDABLE BY DESIGN</div>
+    <div className="stack-card stack-top"><span>PRODUCT SYSTEM</span><div className="stack-top-mark">{imageUrl ? <img className="site-logo-image" src={imageUrl} alt="" /> : <BrandMark />}</div><b>Built to scale</b></div>
+    <div className="art-caption"><span className="status-dot" /> DEPENDABLE BY DESIGN</div>
   </div>;
 }
 
-function CustomServiceCard({ service, finalRowLayout }: { service: SiteContent['services']['customCard']; finalRowLayout: 0 | 1 | 2 }) {
-  const Icon = serviceIcons[service.icon] ?? ArrowUpRight;
-  const target = service.buttonTarget.trim().replace(/^\/+|^#/, '');
+type ServiceCardContent = SiteContent['services']['items'][number] | SiteContent['services']['customCard'];
 
-  return <article className={`service-card service-custom-card service-custom-span-${finalRowLayout} service-reveal`}>
-    <div className="service-custom-copy">
-      <div className="service-top"><span className="service-icon"><Icon size={20} strokeWidth={1.7} /></span><span className="service-label">{service.label}</span></div>
-      <h3>{service.title}</h3>
-      <p>{service.description}</p>
-    </div>
-    <ul className="service-custom-points">{service.points.map((point, index) => <li key={`${point}-${index}`}><Check size={14} />{point}</li>)}</ul>
-    <Link className="button button-primary service-custom-action" to={`/${target || 'contact'}`}>{service.buttonLabel}<ArrowUpRight size={16} /></Link>
+function ServiceCard({ service }: { service: ServiceCardContent }) {
+  const Icon = serviceIcons[service.icon] ?? ArrowUpRight;
+
+  return <article className="service-card service-reveal">
+    <span className="service-hover-logo" aria-hidden="true" />
+    <div className="service-top"><span className="service-icon"><Icon size={20} strokeWidth={1.7} /></span><span className="service-label">{service.label}</span></div>
+    <h3>{service.title}</h3>
+    <p>{service.description}</p>
+    <ul>{service.points.map((point, index) => <li key={`${point}-${index}`}><Check size={14} />{point}</li>)}</ul>
+    <Link className="button button-primary service-card-action" to={`/?type=${encodeURIComponent(service.contactType)}#contact`}>{service.buttonLabel}<ArrowRight size={16} /></Link>
   </article>;
 }
 
-function ProcessSection({ process }: { process: SiteContent['process'] }) {
-  const processRef = useRef<HTMLElement>(null);
-  const titleLines = process.title === 'A clear path from first conversation to launch.'
-    ? ['A clear path from first', 'conversation to launch.']
-    : [process.title];
+function TechMarquee({ items, label }: { items: string[]; label: string }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const groupRef = useRef<HTMLUListElement>(null);
+  const [copyCount, setCopyCount] = useState(2);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    const marquee = marqueeRef.current;
+    const group = groupRef.current;
+    if (!track || !marquee || !group) return;
+
+    let active = true;
+    const updateDuration = () => {
+      const width = group.scrollWidth;
+      if (width > 0) {
+        track.style.setProperty('--marquee-offset', `${-width}px`);
+        track.style.setProperty('--marquee-duration', `${width / 72}s`);
+        const nextCopyCount = Math.max(2, Math.ceil(marquee.clientWidth / width) + 2);
+        setCopyCount((current) => current === nextCopyCount ? current : nextCopyCount);
+      }
+    };
+    updateDuration();
+    const observer = new ResizeObserver(updateDuration);
+    observer.observe(group);
+    observer.observe(marquee);
+    void document.fonts.ready.then(() => {
+      if (active) updateDuration();
+    });
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [items]);
+
+  return <div ref={marqueeRef} className="tech-marquee" aria-label={label}>
+    <div ref={trackRef} className="tech-track">
+      {Array.from({ length: copyCount }, (_, copyIndex) => <ul
+        ref={copyIndex === 0 ? groupRef : undefined}
+        className="tech-group"
+        aria-hidden={copyIndex > 0 ? true : undefined}
+        key={`group-${copyIndex}`}
+      >{items.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul>)}
+    </div>
+  </div>;
+}
+
+function IndustriesSection({ industries }: { industries: SiteContent['industries'] }) {
+  return <div className="tech-strip industries-strip">
+    <div className="page-wrap tech-row">
+      <span className="eyebrow-label">{industries.eyebrow}</span>
+      <TechMarquee items={industries.items} label="Industries we work with" />
+    </div>
+  </div>;
+}
+
+function ServicesSection({ services }: { services: SiteContent['services'] }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingLines = services.title === 'One team, from idea to uptime.'
+    ? ['From idea to uptime.']
+    : [services.title];
 
   useGSAP(() => {
-    const section = processRef.current;
+    const section = sectionRef.current;
     if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const cards = gsap.utils.toArray<HTMLElement>('.process-reveal');
-    if (cards.length) gsap.set(cards, { autoAlpha: 0, y: 30 });
-    const revealCards = (batch: Element[]) => gsap.to(batch, {
-      autoAlpha: 1,
-      y: 0,
-      duration: 0.7,
-      stagger: 0.12,
-      ease: 'power3.out',
-      overwrite: true,
-    });
-    const pendingCards = cards.filter((card) => card.getBoundingClientRect().top >= window.innerHeight * 0.9);
-    const alreadyVisibleCards = cards.filter((card) => !pendingCards.includes(card));
-    if (alreadyVisibleCards.length) revealCards(alreadyVisibleCards);
+    const cards = gsap.utils.toArray<HTMLElement>('.service-reveal', section);
+    if (cards.length) gsap.set(cards, { autoAlpha: 0, y: 25 });
 
     const intro = gsap.timeline({
       paused: true,
       defaults: { ease: 'power3.out' },
     });
-    intro.fromTo('.process-eyebrow', { autoAlpha: 0, y: -8 }, {
+    intro.fromTo('.services-eyebrow', { autoAlpha: 0, y: 8 }, {
       autoAlpha: 1,
       y: 0,
       duration: 0.4,
-    }).fromTo('.process-title-line-inner', { autoAlpha: 0, yPercent: 105 }, {
+    }).fromTo('.services-heading-line-inner', { autoAlpha: 0, yPercent: 105 }, {
       autoAlpha: 1,
       yPercent: 0,
       duration: 0.65,
       stagger: 0.1,
-    }, '-=0.16').fromTo('.process-description', { autoAlpha: 0, y: 16 }, {
+    }, '-=0.16').fromTo('.services-description', { autoAlpha: 0, y: 16 }, {
       autoAlpha: 1,
       y: 0,
       duration: 0.55,
@@ -276,50 +294,39 @@ function ProcessSection({ process }: { process: SiteContent['process'] }) {
       onEnter: () => intro.play(0),
     });
 
-    if (pendingCards.length) {
-      ScrollTrigger.batch(pendingCards, {
+    if (cards.length) {
+      ScrollTrigger.batch(cards, {
         start: 'top 90%',
         once: true,
         interval: 0.1,
-        onEnter: revealCards,
+        onEnter: (batch) => gsap.to(batch, {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: 'power3.out',
+          overwrite: true,
+          onComplete: () => gsap.set(batch, { clearProps: 'transform' }),
+        }),
       });
     }
   }, {
-    scope: processRef,
-    dependencies: [process],
+    scope: sectionRef,
+    dependencies: [services],
     revertOnUpdate: true,
   });
 
-  return <section ref={processRef} className="section process-section" id="process">
-    <div className="page-wrap">
-      <div className="section-title process-intro">
-        <span className="eyebrow-label process-eyebrow">{process.eyebrow}</span>
-        <h2 className="process-heading" aria-label={process.title}>{titleLines.map((line, index) => <span className="process-heading-line" key={`${line}-${index}`} aria-hidden="true"><span className="process-title-line-inner">{line}</span></span>)}</h2>
-        <p className="process-description">{process.description}</p>
-      </div>
-      <ol className="process-grid">
-        {process.steps.map((step) => <li className="process-card process-reveal" key={`${step.number}-${step.title}`}>
-          <span className="process-number">{step.number}</span>
-          <div><h3>{step.title}</h3><p>{step.description}</p></div>
-        </li>)}
-      </ol>
+  return <section ref={sectionRef} className="section services-section" id="services"><div className="page-wrap">
+    <div className="section-title services-intro">
+      <span className="eyebrow-label services-eyebrow">{services.eyebrow}</span>
+      <h2 className="services-heading">{headingLines.map((line, index) => <span className="services-heading-line" key={`${line}-${index}`}><span className="services-heading-line-inner">{line}</span></span>)}</h2>
+      <p className="services-description">{services.description}</p>
     </div>
-  </section>;
-}
-
-function IndustriesSection({ industries }: { industries: SiteContent['industries'] }) {
-  const items = industries.items;
-  return <div className="tech-strip industries-strip">
-    <div className="page-wrap tech-row">
-      <span className="eyebrow-label">{industries.eyebrow}</span>
-      <div className="tech-marquee" aria-label="Industries we work with">
-        <div className="tech-track">
-          <ul className="tech-group">{items.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul>
-          <ul className="tech-group" aria-hidden="true">{items.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul>
-        </div>
-      </div>
+    <div className="service-grid">
+      {services.items.map((service, index) => <ServiceCard service={service} key={`${service.title}-${index}`} />)}
+      <ServiceCard service={services.customCard} />
     </div>
-  </div>;
+  </div></section>;
 }
 
 type SectionRevealIntro = {
@@ -334,10 +341,11 @@ function useSectionReveal(
   dependencies: unknown[],
   introSelectors?: SectionRevealIntro,
   cardDelay = 0,
+  skipReveal = false,
 ) {
   useGSAP(() => {
     const section = sectionRef.current;
-    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!section || skipReveal || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const cards = gsap.utils.toArray<HTMLElement>(cardSelector, section);
     if (cards.length) gsap.set(cards, { autoAlpha: 0, y: 30 });
@@ -414,34 +422,19 @@ function AnimatedSectionTitle({ label, title, text, prefix, lines }: {
   </div>;
 }
 
-function WhyaksletSection({ whyakslet }: { whyakslet: SiteContent['whyakslet'] }) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const titleLines = whyakslet.title === 'A dependable engineering partner, not just a vendor.'
-    ? ['A dependable engineering partner,', 'not just a vendor.']
-    : [whyakslet.title];
-  useSectionReveal(sectionRef, '.why-reveal', [whyakslet], {
-    eyebrow: '.why-eyebrow',
-    heading: '.section-title-line-inner',
-    description: '.why-description',
-  });
-
-  return <section ref={sectionRef} className="section why-section" id="why-akslet">
-    <div className="page-wrap">
-      <AnimatedSectionTitle label={whyakslet.eyebrow} title={whyakslet.title} text={whyakslet.description} prefix="why" lines={titleLines} />
-      <div className="why-grid">
-        {whyakslet.reasons.map((reason, index) => <article className="why-card why-reveal" key={`${reason.title}-${index}`}>
-          <span className="why-card-number">{String(index + 1).padStart(2, '0')}</span>
-          <h3>{reason.title}</h3>
-          <p>{reason.description}</p>
-        </article>)}
-      </div>
-    </div>
-  </section>;
-}
-
 function ContactForm({ content }: { content: SiteContent }) {
   const [status, setStatus] = useState<{ kind: 'idle' | 'error' | 'success'; message: string }>({ kind: 'idle', message: '' });
   const [sending, setSending] = useState(false);
+  const location = useLocation();
+  const [selectedProjectType, setSelectedProjectType] = useState(content.contact.projectOptions[0] ?? '');
+
+  useEffect(() => {
+    const requestedType = new URLSearchParams(location.search).get('type');
+    const nextType = requestedType && content.contact.projectOptions.includes(requestedType)
+      ? requestedType
+      : content.contact.projectOptions[0] ?? '';
+    setSelectedProjectType(nextType);
+  }, [content.contact.projectOptions, location.search]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -472,51 +465,10 @@ function ContactForm({ content }: { content: SiteContent }) {
 
   return <form className="contact-form contact-reveal" onSubmit={handleSubmit}>
     <div className="form-row"><div className="field"><label htmlFor="contact-name">{content.contact.nameLabel}</label><input id="contact-name" name="name" autoComplete="name" placeholder={content.contact.namePlaceholder} required maxLength={100} /></div><div className="field"><label htmlFor="contact-email">{content.contact.emailLabel}</label><input id="contact-email" name="email" type="email" autoComplete="email" placeholder={content.contact.emailPlaceholder} required maxLength={254} /></div></div>
-    <div className="field"><label htmlFor="contact-type">{content.contact.projectTypeLabel}</label><select id="contact-type" name="type" defaultValue={content.contact.projectOptions[0] ?? ''} required>{content.contact.projectOptions.map((option, index) => <option key={`${option}-${index}`}>{option}</option>)}</select></div>
+    <div className="field"><label htmlFor="contact-type">{content.contact.projectTypeLabel}</label><select id="contact-type" name="type" value={selectedProjectType} onChange={(event) => setSelectedProjectType(event.target.value)} required>{content.contact.projectOptions.map((option, index) => <option key={`${option}-${index}`}>{option}</option>)}</select></div>
     {content.contact.extraQuestions.map((question, index) => <div className="field" key={`${question.label}-${index}`}><label htmlFor={`extra-${index}`}>{question.label}{question.required ? ' *' : ''}</label>{question.type === 'select' ? <select id={`extra-${index}`} name={`extra-${index}`} required={question.required} defaultValue=""><option value="" disabled>Select an option</option>{question.options.map((option, optionIndex) => <option key={`${option}-${optionIndex}`}>{option}</option>)}</select> : question.type === 'textarea' ? <textarea id={`extra-${index}`} name={`extra-${index}`} required={question.required} maxLength={2000} rows={3} /> : <input id={`extra-${index}`} name={`extra-${index}`} type={question.type === 'email' || question.type === 'number' ? question.type : 'text'} required={question.required} maxLength={2000} />}</div>)}
     <div className="field"><label htmlFor="contact-message">{content.contact.formTitle}</label><textarea id="contact-message" name="message" placeholder={content.contact.messagePlaceholder} required minLength={10} maxLength={5000} rows={5} /></div>
     <div className="form-footer"><button className="button button-primary" type="submit" disabled={sending}>{sending ? 'Sending…' : content.contact.submitLabel}<ArrowRight size={16} /></button><p className={`form-status ${status.kind}`} role="status" aria-live="polite">{status.message}</p></div>
-  </form>;
-}
-
-function SuggestionForm({ content }: { content: SiteContent }) {
-  const [status, setStatus] = useState<{ kind: 'idle' | 'error' | 'success'; message: string }>({ kind: 'idle', message: '' });
-  const [sending, setSending] = useState(false);
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const parsed = suggestionSchema.safeParse({
-      name: formData.get('suggestion-name'),
-      email: formData.get('suggestion-email'),
-      message: formData.get('suggestion-message'),
-    });
-    if (!parsed.success) {
-      setStatus({ kind: 'error', message: parsed.error.issues[0]?.message ?? 'Check your details and try again.' });
-      return;
-    }
-
-    setSending(true);
-    setStatus({ kind: 'idle', message: '' });
-    try {
-      await sendSuggestion(parsed.data);
-      form.reset();
-      setStatus({ kind: 'success', message: content.suggestions.successMessage });
-    } catch (error) {
-      setStatus({ kind: 'error', message: error instanceof Error ? error.message : 'Your suggestion could not be sent. Please try again.' });
-    } finally {
-      setSending(false);
-    }
-  }
-
-  return <form className="contact-form suggestion-reveal" onSubmit={handleSubmit}>
-    <div className="form-row">
-      <div className="field"><label htmlFor="suggestion-name">{content.suggestions.nameLabel}</label><input id="suggestion-name" name="suggestion-name" autoComplete="name" placeholder={content.suggestions.namePlaceholder} maxLength={100} /></div>
-      <div className="field"><label htmlFor="suggestion-email">{content.suggestions.emailLabel.replace(/\s*\(optional\)/i, '')} *</label><input id="suggestion-email" name="suggestion-email" type="email" autoComplete="email" placeholder={content.suggestions.emailPlaceholder} required maxLength={254} /></div>
-    </div>
-    <div className="field"><label htmlFor="suggestion-message">{content.suggestions.messageLabel}</label><textarea id="suggestion-message" name="suggestion-message" placeholder={content.suggestions.messagePlaceholder} required minLength={10} maxLength={5000} rows={5} /></div>
-    <div className="form-footer"><button className="button button-primary" type="submit" disabled={sending}>{sending ? 'Sending…' : content.suggestions.submitLabel}<ArrowRight size={16} /></button><p className={`form-status ${status.kind}`} role="status" aria-live="polite">{status.message}</p></div>
   </form>;
 }
 
@@ -538,7 +490,7 @@ function safeProjectUrl(value: string): string | null {
   }
 }
 
-function ProjectSection({ projects }: { projects: SiteContent['projects'] }) {
+function ProjectSection({ projects, skipReveal = false }: { projects: SiteContent['projects']; skipReveal?: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const titleLines = projects.title === 'Products shaped around real operations.'
     ? ['Products shaped around real', 'operations.']
@@ -547,7 +499,7 @@ function ProjectSection({ projects }: { projects: SiteContent['projects'] }) {
     eyebrow: '.work-eyebrow',
     heading: '.section-title-line-inner',
     description: '.work-description',
-  });
+  }, 0, skipReveal);
 
   return <section ref={sectionRef} className="section work-section" id="work">
     <div className="page-wrap">
@@ -567,25 +519,41 @@ function ProjectSection({ projects }: { projects: SiteContent['projects'] }) {
           </article>;
         })}
       </div>
-      {projects.sampleNote && <p className="sample-note reveal">{projects.sampleNote}</p>}
+      {projects.sampleNote && <p className="sample-note">{projects.sampleNote}</p>}
     </div>
   </section>;
+}
+
+function compactAboutPrinciples(principles: SiteContent['about']['principles']) {
+  if (principles.length <= 3) return principles;
+
+  const groups = [
+    [principles[0], principles[4]].filter((principle): principle is SiteContent['about']['principles'][number] => Boolean(principle)),
+    [principles[1], principles[3]].filter((principle): principle is SiteContent['about']['principles'][number] => Boolean(principle)),
+    [...principles.slice(2, 3), ...principles.slice(5)],
+  ];
+  return groups.map((group, index) => ({
+    number: String(index + 1).padStart(2, '0'),
+    title: group[0].title,
+    description: group.map((principle) => principle.description).join(' '),
+  }));
 }
 
 function AboutSection({ about }: { about: SiteContent['about'] }) {
   const sectionRef = useRef<HTMLElement>(null);
   useSectionReveal(sectionRef, '.principle-reveal', [about.principles]);
+  const principles = compactAboutPrinciples(about.principles);
 
-  return <section ref={sectionRef} className="section about-section" id="about">
+  return <section ref={sectionRef} className="section about-section about-page-section" id="about">
     <div className="page-wrap about-layout">
-      <div className="about-copy reveal">
+      <div className="about-copy">
         <span className="eyebrow-label">{about.eyebrow}</span>
         <h2>{about.title}</h2>
-        {about.paragraphs.map((paragraph, index) => <p key={`${index}-${paragraph.slice(0, 16)}`}>{paragraph}</p>)}
-        <Link className="text-link" to="/contact">{about.linkText}<ArrowUpRight size={16} /></Link>
+        {about.paragraphs.length > 0 && <p>{about.paragraphs.join(' ')}</p>}
+        <Link className="text-link" to="/#contact">{about.linkText}<ArrowUpRight size={16} /></Link>
       </div>
       <div className="principles">
-        {about.principles.map((principle) => <article className="principle principle-reveal" key={`${principle.number}-${principle.title}`}>
+        {principles.map((principle) => <article className="principle principle-reveal" key={`${principle.number}-${principle.title}`}>
           <span className="principle-number">{principle.number}</span>
           <div><h3>{principle.title}</h3><p>{principle.description}</p></div>
         </article>)}
@@ -594,222 +562,144 @@ function AboutSection({ about }: { about: SiteContent['about'] }) {
   </section>;
 }
 
-function FAQSection({ questions }: { questions: SiteContent['questions'] }) {
+function ContactSection({ content }: { content: SiteContent }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const titleLines = questions.title === 'Questions before we start.'
-    ? ['Questions before', 'we start.']
-    : [questions.title];
-
-  useSectionReveal(sectionRef, '.faq-reveal', [questions.items], {
-    eyebrow: '.faq-eyebrow',
+  const titleLines = content.contact.title === 'Start the conversation.'
+    ? ['Start the', 'conversation.']
+    : [content.contact.title];
+  useSectionReveal(sectionRef, '.contact-reveal', [content.contact, content.brand.email], {
+    eyebrow: '.contact-eyebrow',
     heading: '.section-title-line-inner',
-  }, 0.6);
+    description: '.contact-description',
+  }, 0.1);
 
-  return <section ref={sectionRef} className="section faq-section" id="faq">
-    <div className="page-wrap faq-layout">
-      <AnimatedSectionTitle label={questions.eyebrow} title={questions.title} prefix="faq" lines={titleLines} />
-      <div className="faq-list">
-        {questions.items.map(({ question, answer }, index) => <FAQItem
-          key={`${question}-${index}`}
-          question={question}
-          answer={answer}
-          index={index}
-          open={openIndex === index}
-          onToggle={() => setOpenIndex((current) => current === index ? null : index)}
-        />)}
+  return <section ref={sectionRef} className="section contact-section contact-page-section" id="contact">
+    <div className="page-wrap contact-layout">
+      <div className="contact-copy">
+        <span className="eyebrow-label contact-eyebrow">{content.contact.eyebrow}</span>
+        <h2 className="contact-heading" aria-label={content.contact.title}>{titleLines.map((line, index) => <span className="section-heading-line" key={`${line}-${index}`} aria-hidden="true"><span className="section-title-line-inner">{line}</span></span>)}</h2>
+        <p className="contact-description">{content.contact.description}</p>
+        <a className="contact-email contact-reveal" href={`mailto:${content.brand.email}`}>{content.brand.email}</a>
+        <ul className="contact-reveal">{content.contact.steps.map((step, index) => <li key={`${step}-${index}`}>{step}</li>)}</ul>
       </div>
+      <ContactForm content={content} />
     </div>
   </section>;
 }
 
-function FAQItem({ question, answer, index, open, onToggle }: {
-  question: string;
-  answer: string;
-  index: number;
-  open: boolean;
-  onToggle: () => void;
-}) {
-  const panelRef = useRef<HTMLDivElement>(null);
-  const answerId = `faq-answer-${index}`;
-  const initializedRef = useRef(false);
+function useSiteContent(): SiteContent {
+  const [content, setContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT as unknown as SiteContent);
 
-  useGSAP(() => {
-    const panel = panelRef.current;
-    if (!panel) return;
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      gsap.set(panel, { height: open ? 'auto' : 0, autoAlpha: open ? 1 : 0, y: 0 });
-      initializedRef.current = true;
-      return;
-    }
-
-    if (!initializedRef.current) {
-      gsap.set(panel, { height: 0, autoAlpha: 0, y: 0 });
-      initializedRef.current = true;
-      return;
-    }
-
-    if (open) {
-      const height = panel.scrollHeight;
-      gsap.fromTo(panel, { height: 0, autoAlpha: 0, y: -7 }, {
-        height,
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.4,
-        ease: 'power2.out',
-        overwrite: 'auto',
-        onComplete: () => gsap.set(panel, { height: 'auto' }),
-      });
-      return;
-    }
-
-    const height = panel.getBoundingClientRect().height || panel.scrollHeight;
-    gsap.fromTo(panel, { height, autoAlpha: 1, y: 0 }, {
-      height: 0,
-      autoAlpha: 0,
-      y: -5,
-      duration: 0.3,
-      ease: 'power2.inOut',
-      overwrite: 'auto',
+  useEffect(() => {
+    let mounted = true;
+    fetch(apiUrl('/api/site-content')).then(async (response) => {
+      if (!response.ok) throw new Error(`Could not load website content (HTTP ${response.status}).`);
+      const result = await response.json() as { content?: SiteContent | null };
+      if (mounted && result.content) setContent(normalizeSiteContent(result.content));
+    }).catch((error: unknown) => {
+      console.error('Could not load website content; using the built-in content instead.', error);
     });
-  }, {
-    scope: panelRef,
-    dependencies: [open],
-  });
+    return () => { mounted = false; };
+  }, []);
 
-  return <article className={`faq-item faq-reveal ${open ? 'faq-open' : ''}`}>
-    <h3><button className="faq-question" id={`faq-question-${index}`} type="button" aria-expanded={open} aria-controls={answerId} onClick={onToggle}>{question}<span className="faq-toggle" aria-hidden="true" /></button></h3>
-    <div ref={panelRef} className="faq-answer" id={answerId} role="region" aria-labelledby={`faq-question-${index}`} aria-hidden={!open}>
-      <div><p>{answer}</p></div>
+  return content;
+}
+
+function SiteFooter({ content }: { content: SiteContent }) {
+  const footerRef = useRef<HTMLElement>(null);
+  useSectionReveal(footerRef, '.footer-reveal', [content.footer, content.brand], undefined, 0.05);
+
+  return <footer ref={footerRef} className="site-footer">
+    <div className="page-wrap">
+      <div className="footer-grid">
+        <div className="footer-reveal">
+          <Logo name={content.brand.name} logoUrl={content.brand.logoUrl} />
+          <p>{content.footer.description}</p>
+          <a className="footer-email" href={`mailto:${content.brand.email}`}>{content.brand.email}</a>
+        </div>
+        <div className="footer-reveal">
+          <h2>{content.footer.navigationTitle}</h2>
+          <ul>{content.brand.navigation.slice(0, 4).map((item, index) => <li key={`${item.target}-${index}`}><Link to={getNavigationPath(item.target)}>{item.label}</Link></li>)}</ul>
+        </div>
+        <div className="footer-reveal">
+          <h2>{content.footer.companyTitle}</h2>
+          <ul>
+            <li><Link to="/#services">Services</Link></li>
+            <li><Link to="/#contact">Contact</Link></li>
+            {content.footer.socialLinks.map((social, index) => {
+              const url = safeProjectUrl(social.url);
+              if (!url) return null;
+              const Icon = socialIcons[social.icon] ?? Globe;
+              return <li key={`${social.label}-${index}`}><a className="footer-social-link" href={url} target="_blank" rel="noopener noreferrer">{social.iconImageUrl ? <img className="footer-social-image" src={apiAssetUrl(social.iconImageUrl)} alt="" /> : <Icon size={15} aria-hidden="true" />}{social.label}</a></li>;
+            })}
+            <li><Link to="/">Back to home</Link></li>
+          </ul>
+        </div>
+        <div className="footer-reveal">
+          <h2>Policies</h2>
+          <ul>
+            <li><Link to="/privacy-policy">Privacy Policy</Link></li>
+            <li><Link to="/terms-of-service">Terms of Service</Link></li>
+            <li><Link to="/cookie-policy">Cookie Policy</Link></li>
+            <li><Link to="/acceptable-use-policy">Acceptable Use</Link></li>
+          </ul>
+        </div>
+      </div>
+      <div className="legal-row footer-reveal">
+        <span>© {new Date().getFullYear()} {content.brand.name}. All rights reserved.</span>
+        <span>{content.footer.legalText}</span>
+      </div>
     </div>
-  </article>;
+  </footer>;
+}
+
+function SiteLayout({ content, children }: { content: SiteContent; children: ReactNode }) {
+  const location = useLocation();
+
+  useLayoutEffect(() => {
+    if (location.hash) {
+      window.requestAnimationFrame(() => {
+        document.querySelector(location.hash)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [location.key, location.hash]);
+
+  return <>
+    <a className="skip-link" href="#main">Skip to content</a>
+    <Header content={content} />
+    <main id="main">{children}</main>
+    <SiteFooter content={content} />
+  </>;
+}
+
+function usePageMetadata(content: SiteContent, title: string, description: string, path: string) {
+  useEffect(() => {
+    const fullTitle = `${title} | ${content.brand.name}`;
+    document.title = fullTitle;
+    updateMeta('meta[name="description"]', 'description', description, 'name');
+    updateMeta('meta[name="robots"]', 'robots', 'index,follow,max-image-preview:large', 'name');
+    updateMeta('meta[property="og:title"]', 'og:title', fullTitle, 'property');
+    updateMeta('meta[property="og:description"]', 'og:description', description, 'property');
+    updateMeta('meta[property="og:url"]', 'og:url', `${siteUrl}${path}`, 'property');
+
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = `${siteUrl}${path}`;
+  }, [content.brand.name, description, path, title]);
 }
 
 export function HomePage() {
-  const [content, setContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT as unknown as SiteContent);
+  const content = useSiteContent();
   const [heroVideoIndex, setHeroVideoIndex] = useState<0 | 1>(0);
   const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const location = useLocation();
-  const { pathname } = location;
-  const currentPathRef = useRef(pathname);
   const heroRef = useRef<HTMLElement>(null);
-  const servicesRef = useRef<HTMLElement>(null);
-  const ctaPanelRef = useRef<HTMLDivElement>(null);
-  const contactRef = useRef<HTMLElement>(null);
-  const suggestionRef = useRef<HTMLElement>(null);
-  const footerRef = useRef<HTMLElement>(null);
-  useAnimateHeroPointsOnUpdate(heroRef, content.hero.points);
-  const technologies = [...new Set([...content.technology.items, ...FEATURED_TECHNOLOGIES])].slice(0, 50);
-  const serviceFinalRowLayout = (content.services.items.length % 3) as 0 | 1 | 2;
-  const serviceHeadingLines = content.services.title === 'One team for the whole product, from idea to uptime.'
-    ? ['One team for the', 'whole product,', 'from idea to uptime.']
-    : [content.services.title];
-  const contactTitleLines = content.contact.title === 'Start the conversation.'
-    ? ['Start the', 'conversation.']
-    : [content.contact.title];
-  const suggestionTitleLines = content.suggestions.title === 'Have a suggestion for us?'
-    ? ['Have a suggestion', 'for us?']
-    : [content.suggestions.title];
-
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updatePreference = () => setReduceMotion(preference.matches);
     preference.addEventListener('change', updatePreference);
     return () => preference.removeEventListener('change', updatePreference);
   }, []);
-
-  useGSAP(() => {
-    const section = servicesRef.current;
-    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const cards = gsap.utils.toArray<HTMLElement>('.service-reveal', section);
-    if (cards.length) gsap.set(cards, { autoAlpha: 0, y: 25 });
-
-    const intro = gsap.timeline({
-      paused: true,
-      defaults: { ease: 'power3.out' },
-    });
-    intro.fromTo('.services-eyebrow', { autoAlpha: 0, y: 8 }, {
-      autoAlpha: 1,
-      y: 0,
-      duration: 0.4,
-    }).fromTo('.services-heading-line-inner', { autoAlpha: 0, yPercent: 105 }, {
-      autoAlpha: 1,
-      yPercent: 0,
-      duration: 0.65,
-      stagger: 0.1,
-    }, '-=0.16').fromTo('.services-description', { autoAlpha: 0, y: 16 }, {
-      autoAlpha: 1,
-      y: 0,
-      duration: 0.55,
-    }, '-=0.2');
-
-    ScrollTrigger.create({
-      trigger: section,
-      start: 'top 78%',
-      once: true,
-      onEnter: () => intro.play(0),
-    });
-
-    if (cards.length) {
-      ScrollTrigger.batch(cards, {
-        start: 'top 90%',
-        once: true,
-        interval: 0.1,
-        onEnter: (batch) => gsap.to(batch, {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.7,
-          stagger: 0.12,
-          ease: 'power3.out',
-          overwrite: true,
-        }),
-      });
-    }
-  }, {
-    scope: servicesRef,
-    dependencies: [content.services],
-    revertOnUpdate: true,
-  });
-
-  useGSAP(() => {
-    const panel = ctaPanelRef.current;
-    const ambient = panel?.querySelector<HTMLElement>('.cta-panel-ambient');
-    if (!panel || !ambient || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    gsap.to(panel, {
-      y: -3,
-      borderColor: 'rgba(34,211,238,.58)',
-      boxShadow: '0 24px 60px -42px rgba(34,211,238,.72)',
-      duration: 3.4,
-      ease: 'sine.inOut',
-      repeat: -1,
-      yoyo: true,
-    });
-    gsap.to(ambient, {
-      x: 26,
-      y: -16,
-      scale: 1.12,
-      opacity: 0.92,
-      duration: 4.6,
-      ease: 'sine.inOut',
-      repeat: -1,
-      yoyo: true,
-    });
-  }, { scope: ctaPanelRef });
-
-  useSectionReveal(contactRef, '.contact-reveal', [content.contact, content.brand.email], {
-    eyebrow: '.contact-eyebrow',
-    heading: '.section-title-line-inner',
-    description: '.contact-description',
-  }, 0.1);
-  useSectionReveal(suggestionRef, '.suggestion-reveal', [content.suggestions], {
-    eyebrow: '.suggestion-eyebrow',
-    heading: '.section-title-line-inner',
-    description: '.suggestion-description',
-  }, 0.1);
-  useSectionReveal(footerRef, '.footer-reveal', [content.footer, content.brand], undefined, 0.05);
 
   useEffect(() => updateHomeSeo(content), [content]);
 
@@ -871,13 +761,7 @@ export function HomePage() {
             duration: 0.35,
             stagger: 0.08,
             ease: 'power2.out',
-          }, 0.58).fromTo('.hero-points li', { autoAlpha: 0, y: 8 }, {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.3,
-            stagger: 0,
-            ease: 'power2.out',
-          }, 0.74);
+          }, 0.58);
 
           const idleAnimations = [
             gsap.to('.hero-core-orbit', { rotation: 360, duration: 48, repeat: -1, ease: 'none', paused: true }),
@@ -943,7 +827,7 @@ export function HomePage() {
     };
   }, []);
 
-  function animateHeroButton(event: React.PointerEvent<HTMLAnchorElement>, active: boolean, direction: 'right' | 'down') {
+  function animateHeroButton(event: React.PointerEvent<HTMLAnchorElement>, active: boolean) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const button = event.currentTarget;
     const arrow = button.querySelector('svg');
@@ -959,211 +843,64 @@ export function HomePage() {
       overwrite: true,
     });
     if (arrow) gsap.to(arrow, {
-      x: active && direction === 'right' ? 4 : 0,
-      y: active && direction === 'down' ? 3 : 0,
+      x: active ? 4 : 0,
       duration: 0.24,
       ease: 'power2.out',
       overwrite: true,
     });
   }
 
-  useLayoutEffect(() => {
-    currentPathRef.current = pathname;
-    const sectionId = pathname === '/' ? 'home' : pathname.slice(1);
-    const section = document.getElementById(sectionId);
-    if (section) {
-      section.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-  }, [location.key, pathname]);
-
-  useEffect(() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const elements = document.querySelectorAll<HTMLElement>('.reveal');
-    if (reduceMotion) {
-      elements.forEach((element) => element.classList.add('is-visible'));
-      return;
-    }
-    if (!('IntersectionObserver' in window)) {
-      elements.forEach((element) => element.classList.add('is-visible'));
-      return;
-    }
-    document.documentElement.classList.add('motion-ready');
-    const revealObserver = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        revealObserver.unobserve(entry.target);
-      }
-    }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-    elements.forEach((element) => {
-      if (element.getBoundingClientRect().top > window.innerHeight * 0.92) revealObserver.observe(element);
-      else element.classList.add('is-visible');
-    });
-
-    return () => {
-      revealObserver.disconnect();
-      document.documentElement.classList.remove('motion-ready');
-    };
-  }, []);
-
-  useEffect(() => {
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('#main section[id]'));
-    if (!sections.length) return;
-
-    let frame = 0;
-    const syncRoute = () => {
-      frame = 0;
-      const activeLine = window.innerHeight * 0.32;
-      let activeSection = sections[0];
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top > activeLine) break;
-        activeSection = section;
-      }
-
-      const nextPath = activeSection.id === 'home' ? '/' : `/${activeSection.id}`;
-      if (nextPath !== currentPathRef.current) {
-        window.history.replaceState(window.history.state, '', nextPath);
-        currentPathRef.current = nextPath;
-      }
-    };
-    const scheduleRouteSync = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(syncRoute);
-    };
-
-    window.addEventListener('scroll', scheduleRouteSync, { passive: true });
-    window.addEventListener('resize', scheduleRouteSync);
-    return () => {
-      window.removeEventListener('scroll', scheduleRouteSync);
-      window.removeEventListener('resize', scheduleRouteSync);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  useEffect(() => {
-    let mounted = true;
-    fetch(apiUrl('/api/site-content')).then(async (response) => {
-      if (!response.ok) throw new Error(`Could not load website content (HTTP ${response.status}).`);
-      const result = await response.json() as { content?: SiteContent | null };
-      if (mounted && result.content) {
-        const nextContent = normalizeSiteContent(result.content);
-        setContent(nextContent);
-      }
-    }).catch((error: unknown) => {
-      console.error('Could not load website content; using the built-in content instead.', error);
-    });
-    return () => { mounted = false; };
-  }, []);
-
-  return <><Link className="skip-link" to="/home">Skip to content</Link><Header content={content} /><main id="main">
+  return <SiteLayout content={content}>
     <section ref={heroRef} className="hero-section" id="home">{!reduceMotion && <video key={heroVideoIndex} className="hero-video-bg" src={heroBackgroundVideos[heroVideoIndex]} autoPlay muted playsInline preload="metadata" onEnded={() => setHeroVideoIndex((index) => index === 0 ? 1 : 0)} aria-hidden="true" tabIndex={-1} />}<div className="hero-video-overlay" aria-hidden="true" /><div className="hero-grid-bg" aria-hidden="true" /><div className="page-wrap hero-layout"><div className="hero-copy">
       <div className="availability hero-badge"><span className="status-dot" />{content.hero.eyebrow}</div>
       <h1 className="hero-heading"><span className="hero-heading-line"><span className="hero-heading-line-inner">{content.hero.title}</span></span><span className="hero-heading-line"><span className="hero-heading-line-inner gradient-text">{content.hero.highlight}</span></span><span className="hero-heading-line"><span className="hero-heading-line-inner">{content.hero.tail}</span></span></h1>
       <p className="hero-description">{content.hero.description}</p>
-      <div className="hero-actions"><Link className="button button-primary" to="/contact" onPointerEnter={(event) => animateHeroButton(event, true, 'right')} onPointerLeave={(event) => animateHeroButton(event, false, 'right')} onPointerDown={(event) => animateHeroButton(event, false, 'right')} onPointerUp={(event) => animateHeroButton(event, true, 'right')}>{content.hero.primaryCta}<ArrowRight size={17} /></Link><Link className="button button-quiet" to="/work" onPointerEnter={(event) => animateHeroButton(event, true, 'down')} onPointerLeave={(event) => animateHeroButton(event, false, 'down')} onPointerDown={(event) => animateHeroButton(event, false, 'down')} onPointerUp={(event) => animateHeroButton(event, true, 'down')}>{content.hero.secondaryCta}<ArrowDown size={16} /></Link></div>
+      <div className="hero-actions"><Link className="button button-primary" to="/#contact" onPointerEnter={(event) => animateHeroButton(event, true)} onPointerLeave={(event) => animateHeroButton(event, false)} onPointerDown={(event) => animateHeroButton(event, false)} onPointerUp={(event) => animateHeroButton(event, true)}>{content.hero.primaryCta}<ArrowRight size={17} /></Link><Link className="button button-quiet" to="/work" onPointerEnter={(event) => animateHeroButton(event, true)} onPointerLeave={(event) => animateHeroButton(event, false)} onPointerDown={(event) => animateHeroButton(event, false)} onPointerUp={(event) => animateHeroButton(event, true)}>{content.hero.secondaryCta}<ArrowUpRight size={16} /></Link></div>
       <ul className="hero-points">{content.hero.points.map((point, index) => <li key={`${point}-${index}`}>{point}</li>)}</ul>
     </div><HeroArtwork brand={content.brand} /></div><div className="hero-base" /></section>
 
-    <div className="tech-strip"><div className="page-wrap tech-row"><span className="eyebrow-label">{content.technology.label}</span><div className="tech-marquee"><div className="tech-track"><ul className="tech-group">{technologies.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul><ul className="tech-group" aria-hidden="true">{technologies.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></div></div></div></div>
+    <div className="tech-strip"><div className="page-wrap tech-row"><span className="eyebrow-label">{content.technology.label}</span><TechMarquee items={content.technology.items} label={content.technology.label} /></div></div>
 
-    <section ref={servicesRef} className="section services-section" id="services"><div className="page-wrap">
-      <div className="section-title services-intro">
-        <span className="eyebrow-label services-eyebrow">{content.services.eyebrow}</span>
-        <h2 className="services-heading">{serviceHeadingLines.map((line, index) => <span className="services-heading-line" key={`${line}-${index}`}><span className="services-heading-line-inner">{line}</span></span>)}</h2>
-        <p className="services-description">{content.services.description}</p>
-      </div>
-      <div className="service-grid">
-        {content.services.items.map((service, index) => {
-          const Icon = serviceIcons[service.icon] ?? Code2;
-          return <article className="service-card service-reveal" key={`${service.title}-${index}`}>
-            <div className="service-top"><span className="service-icon"><Icon size={20} strokeWidth={1.7} /></span><span className="service-label">{service.label}</span></div>
-            <h3>{service.title}</h3><p>{service.description}</p>
-            <ul>{service.points.map((point, pointIndex) => <li key={`${point}-${pointIndex}`}><Check size={14} />{point}</li>)}</ul>
-          </article>;
-        })}
-        <CustomServiceCard service={content.services.customCard} finalRowLayout={serviceFinalRowLayout} />
-      </div>
-    </div></section>
-
-    <ProcessSection process={content.process} />
+    <ServicesSection services={content.services} />
     <IndustriesSection industries={content.industries} />
-    <WhyaksletSection whyakslet={content.whyakslet} />
 
-    <ProjectSection projects={content.projects} />
-    <AboutSection about={content.about} />
-
-    <FAQSection questions={content.questions} />
-
-    <section className="cta-section"><div className="page-wrap"><div ref={ctaPanelRef} className="cta-panel"><div className="cta-panel-ambient" aria-hidden="true" /><div><span className="eyebrow-label">{content.callToAction.eyebrow}</span><h2>{content.callToAction.title}</h2><p>{content.callToAction.description}</p></div><Link className="button button-primary" to="/contact">{content.callToAction.button}<ArrowRight size={17} /></Link></div></div></section>
-
-    <section ref={contactRef} className="section contact-section" id="contact">
-      <div className="page-wrap contact-layout">
-        <div className="contact-copy">
-          <span className="eyebrow-label contact-eyebrow">{content.contact.eyebrow}</span>
-          <h2 className="contact-heading" aria-label={content.contact.title}>{contactTitleLines.map((line, index) => <span className="section-heading-line" key={`${line}-${index}`} aria-hidden="true"><span className="section-title-line-inner">{line}</span></span>)}</h2>
-          <p className="contact-description">{content.contact.description}</p>
-          <a className="contact-email contact-reveal" href={`mailto:${content.brand.email}`}>{content.brand.email}</a>
-          <ul className="contact-reveal">{content.contact.steps.map((step, index) => <li key={`${step}-${index}`}>{step}</li>)}</ul>
+    <section className="section home-work-link" aria-label="Selected Projects">
+      <div className="page-wrap">
+        <div className="work-link-panel">
+          <div>
+            <span className="eyebrow-label">{content.projects.eyebrow}</span>
+            <h2>{content.projects.homeTitle}</h2>
+            <p>{content.projects.homeDescription}</p>
+          </div>
+          <Link className="button button-primary" to="/work">Explore All Projects<ArrowUpRight size={16} /></Link>
         </div>
-        <ContactForm content={content} />
       </div>
     </section>
-    <section ref={suggestionRef} className="section suggestion-section" id="suggestions">
-      <div className="page-wrap contact-layout">
-        <div className="contact-copy">
-          <span className="eyebrow-label suggestion-eyebrow">{content.suggestions.eyebrow}</span>
-          <h2 className="suggestion-heading" aria-label={content.suggestions.title}>{suggestionTitleLines.map((line, index) => <span className="section-heading-line" key={`${line}-${index}`} aria-hidden="true"><span className="section-title-line-inner">{line}</span></span>)}</h2>
-          <p className="suggestion-description">{content.suggestions.description}</p>
-        </div>
-        <SuggestionForm content={content} />
-      </div>
-    </section>
-  </main>
-  <footer ref={footerRef} className="site-footer">
-    <div className="page-wrap">
-      <div className="footer-grid">
-        <div className="footer-reveal">
-          <Logo name={content.brand.name} logoUrl={content.brand.logoUrl} />
-          <p>{content.footer.description}</p>
-          <a className="footer-email" href={`mailto:${content.brand.email}`}>{content.brand.email}</a>
-        </div>
-        <div className="footer-reveal">
-          <h2>{content.footer.navigationTitle}</h2>
-          <ul>{content.brand.navigation.slice(0, 4).map((item, index) => <li key={`${item.target}-${index}`}><Link to={`/${item.target.replace(/^#/, '')}`}>{item.label}</Link></li>)}</ul>
-        </div>
-        <div className="footer-reveal">
-          <h2>{content.footer.companyTitle}</h2>
-          <ul>
-            <li><Link to="/services">Services</Link></li>
-            <li><Link to="/process">Our process</Link></li>
-            <li><Link to="/why-akslet">Why akslet</Link></li>
-            <li><Link to="/faq">FAQ</Link></li>
-            <li><Link to="/contact">Contact</Link></li>
-            <li><Link to="/suggestions">Share a suggestion</Link></li>
-            {content.footer.socialLinks.map((social, index) => {
-              const url = safeProjectUrl(social.url);
-              if (!url) return null;
-              const Icon = socialIcons[social.icon] ?? Globe;
-              return <li key={`${social.label}-${index}`}><a className="footer-social-link" href={url} target="_blank" rel="noopener noreferrer">{social.iconImageUrl ? <img className="footer-social-image" src={apiAssetUrl(social.iconImageUrl)} alt="" /> : <Icon size={15} aria-hidden="true" />}{social.label}</a></li>;
-            })}
-            <li><Link to="/home">Back to top</Link></li>
-          </ul>
-        </div>
-        <div className="footer-reveal">
-          <h2>Policies</h2>
-          <ul>
-            <li><Link to="/privacy-policy">Privacy Policy</Link></li>
-            <li><Link to="/terms-of-service">Terms of Service</Link></li>
-            <li><Link to="/cookie-policy">Cookie Policy</Link></li>
-            <li><Link to="/acceptable-use-policy">Acceptable Use</Link></li>
-          </ul>
-        </div>
-      </div>
-      <div className="legal-row footer-reveal">
-        <span>© {new Date().getFullYear()} {content.brand.name}. All rights reserved.</span>
-        <span>{content.footer.legalText}</span>
-      </div>
-    </div>
-  </footer></>;
+
+    <ContactSection content={content} />
+  </SiteLayout>;
+}
+
+export function WorkPage() {
+  const content = useSiteContent();
+  usePageMetadata(content, 'Selected work', content.projects.description, '/work');
+  return <SiteLayout content={content}><ProjectSection projects={content.projects} skipReveal /></SiteLayout>;
+}
+
+export function ServicesPage() {
+  const content = useSiteContent();
+  usePageMetadata(content, 'Services', content.services.description, '/services');
+  return <SiteLayout content={content}><ServicesSection services={content.services} /></SiteLayout>;
+}
+
+export function AboutPage() {
+  const content = useSiteContent();
+  usePageMetadata(content, 'About', content.about.paragraphs.join(' '), '/about');
+  return <SiteLayout content={content}><AboutSection about={content.about} /></SiteLayout>;
+}
+
+export function ContactPage() {
+  const content = useSiteContent();
+  usePageMetadata(content, 'Contact', content.contact.description, '/contact');
+  return <SiteLayout content={content}><ContactSection content={content} /></SiteLayout>;
 }

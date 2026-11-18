@@ -1,16 +1,15 @@
-import { createBrowserRouter } from 'react-router-dom';
-import { HomePage } from './PublicSite';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { AboutPage, HomePage, WorkPage } from './PublicSite';
 import { NotFoundPage } from './NotFoundPage';
 import { PolicyPage } from './PolicyPage';
 
-const homeSectionRoutes = ['home', 'services', 'process', 'why-akslet', 'work', 'about', 'faq', 'contact', 'suggestions'].map((section) => ({
-  path: `/${section}`,
-  element: <HomePage />,
-}));
-
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
-  ...homeSectionRoutes,
+  { path: '/home', element: <Navigate to="/" replace /> },
+  { path: '/services', element: <Navigate to="/#services" replace /> },
+  { path: '/work', element: <WorkPage /> },
+  { path: '/about', element: <AboutPage /> },
+  { path: '/contact', element: <Navigate to="/#contact" replace /> },
   { path: '/privacy-policy', element: <PolicyPage slug="privacy-policy" /> },
   { path: '/terms-of-service', element: <PolicyPage slug="terms-of-service" /> },
   { path: '/cookie-policy', element: <PolicyPage slug="cookie-policy" /> },

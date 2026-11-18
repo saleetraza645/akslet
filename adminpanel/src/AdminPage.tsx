@@ -38,10 +38,9 @@ function getAdminError(error: unknown, fallbackMessage: string): string {
 }
 
 const sections = [
-  ['brand', 'Brand & Navigation'], ['hero', 'Homepage Hero'], ['technology', 'Technology strip'],
-  ['services', 'Services'], ['process', 'Our Process'], ['industries', 'Industries'],
-  ['whyakslet', 'Why akslet'], ['projects', 'Projects'], ['about', 'About'], ['questions', 'Questions'],
-  ['callToAction', 'Call to action'], ['contact', 'Contact form'], ['suggestions', 'Suggestions'], ['footer', 'Footer'], ['policies', 'Policies'],
+  ['brand', 'Brand & Navigation'], ['hero', 'Homepage Hero'], ['technology', 'Technologies we build with'],
+  ['services', 'Services'], ['industries', 'Industries'], ['projects', 'Projects'], ['howWeWork', 'How we work'], ['about', 'About'],
+  ['callToAction', 'Call to action'], ['contact', 'Contact form'], ['footer', 'Footer'], ['policies', 'Policies'],
 ] as const;
 
 function labelFromKey(value: string): string {
@@ -53,7 +52,6 @@ function itemNoun(path: PathPart[]): string {
   const parent = String(path.at(-2) ?? '');
   if (key === 'items' && parent === 'services') return 'service';
   if (key === 'items' && parent === 'projects') return 'project';
-  if (key === 'items' && parent === 'questions') return 'question';
   if (key === 'principles') return 'principle';
   if (key === 'navigation') return 'navigation link';
   if (key === 'extraQuestions') return 'extra question';
@@ -65,14 +63,11 @@ function itemNoun(path: PathPart[]): string {
 function blankItem(path: PathPart[]): EditorValue {
   const key = String(path.at(-1) ?? '');
   const parent = String(path.at(-2) ?? '');
-  if (key === 'items' && parent === 'services') return { label: '', title: '', description: '', points: [''], icon: 'Code2' };
+  if (key === 'items' && parent === 'services') return { label: '', title: '', description: '', points: [''], icon: 'Code2', buttonLabel: 'Start a Project', contactType: '' };
   if (key === 'items' && parent === 'projects') return { category: '', title: '', description: '', tags: [''], kind: 'dashboard', imageUrl: '', liveUrl: '' };
-  if (key === 'items' && parent === 'questions') return { question: '', answer: '' };
   if (key === 'sections' && path.at(-3) === 'policies') return { heading: '', paragraphs: [''], items: [] };
   if ((key === 'paragraphs' || key === 'items') && path.includes('policies')) return '';
   if (key === 'principles') return { number: '', title: '', description: '' };
-  if (key === 'steps' && path.includes('process')) return { number: '', title: '', description: '' };
-  if (key === 'reasons' && path.includes('whyakslet')) return { title: '', description: '' };
   if (key === 'navigation') return { label: '', target: '' };
   if (key === 'socialLinks') return { label: '', url: '', icon: 'Globe', iconImageUrl: '' };
   if (key === 'extraQuestions') return { label: '', type: 'text', options: [], required: false };

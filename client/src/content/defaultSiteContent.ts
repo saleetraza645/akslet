@@ -31,42 +31,41 @@ export const DEFAULT_SITE_CONTENT = {
     description: 'akslet designs and builds web platforms, mobile apps and cloud systems for companies that need software they can rely on, from first prototype to production.',
     primaryCta: 'Discuss your project',
     secondaryCta: 'View our work',
-    points: ['Web & mobile apps', 'Cloud & AI integration', 'Design-led delivery'],
+    points: ['Web & mobile apps', 'Cloud & AI integration', 'Customized projects'],
   },
   technology: {
     label: 'Technologies we build with',
     items: [...FEATURED_TECHNOLOGIES],
   },
+  howWeWork: {
+    label: 'How we work',
+    items: ['Discovery', 'Plan', 'Design', 'Build', 'Test', 'Launch & support'],
+  },
   services: {
     eyebrow: 'Services / 01',
-    title: 'One team for the whole product, from idea to uptime.',
-    description: 'We cover design, engineering and operations so you work with one accountable partner instead of three vendors.',
+    title: 'From idea to uptime.',
+    description: 'Design, engineering, operations. One team.',
     items: [
-      { label: 'Web', title: 'Web platforms', description: 'Fast, accessible applications, dashboards and customer portals built on maintainable code.', points: ['Custom web apps', 'Admin and client portals', 'API design and integration'], icon: 'Code2' },
-      { label: 'Mobile', title: 'Mobile apps', description: 'iOS and Android products with polished interaction and a single codebase where it makes sense.', points: ['Cross-platform apps', 'Store release and updates', 'Offline and sync'], icon: 'Smartphone' },
-      { label: 'AI', title: 'AI integration', description: 'Practical automation and language-model features added to the workflows your team already uses.', points: ['Assistants and search', 'Document processing', 'Workflow automation'], icon: 'Zap' },
-      { label: 'Cloud', title: 'Cloud & DevOps', description: 'Infrastructure that deploys cleanly, scales predictably and is monitored from day one.', points: ['CI/CD pipelines', 'Cloud migration', 'Monitoring and alerts'], icon: 'Cloud' },
-      { label: 'Design', title: 'UI/UX design', description: 'Interfaces designed around how your users work, tested early and handed over as a clear system.', points: ['Product design', 'Prototypes and testing', 'Design systems'], icon: 'Layers3' },
-      { label: 'Support', title: 'Maintenance & growth', description: 'Ongoing engineering after launch: fixes, performance work and new features on a steady cadence.', points: ['Bug fixes and upgrades', 'Performance tuning', 'Feature roadmap delivery'], icon: 'ArrowUpRight' },
-      { label: 'SaaS', title: 'SaaS development', description: 'Subscription-ready software platforms built for multiple customers, dependable billing, and sustainable growth.', points: ['Multi-tenant product architecture', 'Subscription and billing workflows', 'Scalable SaaS foundations'], icon: 'Layers3' },
-      { label: 'Enterprise', title: 'Enterprise software', description: 'Business systems and internal tools that connect teams, simplify operations, and fit the way your organization works.', points: ['ERP and CRM solutions', 'Business process automation', 'Role-based internal applications'], icon: 'Building2' },
-      { label: 'Integration', title: 'Systems integration', description: 'Connect the platforms your business relies on and keep data flowing reliably between them.', points: ['Third-party APIs and services', 'Payment and commerce integrations', 'Data synchronization workflows'], icon: 'Workflow' },
-      { label: 'Quality', title: 'Quality engineering', description: 'Build confidence in every release with practical testing, performance checks, and reliability improvements.', points: ['Automated testing strategies', 'Performance and reliability testing', 'Release quality checks'], icon: 'BadgeCheck' },
+      { label: 'WEB', title: 'All Websites', description: 'Clear, responsive websites and web applications built around the way your business works.', points: ['Business and e-commerce websites', 'Web apps and client portals', 'Responsive, accessible design'], icon: 'Code2', buttonLabel: 'Start a Project', contactType: 'All Website' },
+      { label: 'APP', title: 'Mobile Apps', description: 'Easy-to-use iOS and Android apps designed for real people and built to grow with your business.', points: ['iOS and Android apps', 'Cross-platform development', 'Launch and ongoing updates'], icon: 'Smartphone', buttonLabel: 'Start a Project', contactType: 'Mobile App' },
+      { label: 'MARKETING', title: 'Digital Marketing', description: 'Practical online marketing to help the right people discover your business and take action.', points: ['Search and social campaigns', 'Content and campaign planning', 'Performance tracking and insights'], icon: 'Globe', buttonLabel: 'Start a Project', contactType: 'Digital Marketing' },
     ],
     customCard: {
-      label: 'Your next big idea',
-      title: 'Need something built around your business?',
-      description: 'Every business has challenges that do not fit neatly into a service list. Tell us what is slowing your team down, and we will shape a practical software solution around your goals.',
-      points: ['A solution scoped to your needs', 'One senior team from discovery to launch', 'A clear plan for what comes next'],
+      label: 'CUSTOM',
+      title: 'Custom Solutions',
+      description: 'Have a goal that does not fit these services? We will shape the right solution around your business.',
+      points: ['A plan built around your needs', 'One team from discovery to launch', 'Clear next steps and support'],
       icon: 'ArrowUpRight',
-      buttonLabel: 'Discuss a custom project',
-      buttonTarget: 'contact',
+      buttonLabel: 'Start a Project',
+      contactType: 'Custom Solutions',
     },
   },
   projects: {
     eyebrow: 'Selected work / 02',
     title: 'Products shaped around real operations.',
     description: 'Explore the software products and digital experiences akslet can help your business build.',
+    homeTitle: 'Selected Projects',
+    homeDescription: 'A focused look at the digital products and experiences we help bring to life.',
     sampleNote: '',
     items: [
       { category: 'Wedding photography & film', title: 'Pioneer Media', description: 'A Hudson Valley wedding photography and videography team capturing candid, cinematic celebrations across New York, New Jersey, Connecticut, and worldwide.', tags: ['Wedding Photography', 'Wedding Films', 'Hudson Valley'], kind: 'dashboard', imageUrl: 'https://pioneerpd.com/wp-content/uploads/2023/09/Pioneer-Media-Home-page-2-scaled.jpeg', liveUrl: 'https://pioneerpd.com/' },
@@ -77,59 +76,21 @@ export const DEFAULT_SITE_CONTENT = {
       { category: 'AI integration', title: 'Document assistant', description: 'A search and summarization layer over internal documents so teams find answers in seconds.', tags: ['Python', 'Vector search', 'Docker'], kind: 'network', imageUrl: '', liveUrl: '' },
     ],
   },
-  process: {
-    eyebrow: 'How we work / 03',
-    title: 'A clear path from first conversation to launch.',
-    description: 'A collaborative, transparent process keeps decisions clear and progress visible at every stage.',
-    steps: [
-      { number: '01', title: 'Discovery', description: 'Understand your users, goals, constraints, and what success should look like.' },
-      { number: '02', title: 'Plan', description: 'Agree on scope, priorities, milestones, and a practical delivery plan.' },
-      { number: '03', title: 'Design', description: 'Shape user journeys and interfaces, then validate the direction early.' },
-      { number: '04', title: 'Build', description: 'Develop in focused iterations with regular demos and clear communication.' },
-      { number: '05', title: 'Test', description: 'Check quality, performance, accessibility, and key user workflows.' },
-      { number: '06', title: 'Launch & support', description: 'Deploy carefully, hand over clearly, and keep improving after release.' },
-    ],
-  },
   industries: {
     eyebrow: 'Who we work with',
     items: ['SaaS & technology', 'Healthcare', 'Financial services', 'E-commerce & retail', 'Education', 'Logistics & supply chain', 'Professional services'],
-  },
-  whyakslet: {
-    eyebrow: 'The akslet difference / 05',
-    title: 'A dependable engineering partner, not just a vendor.',
-    description: 'Good software comes from clear decisions, open collaboration, and care that continues after launch.',
-    reasons: [
-      { title: 'Clear communication', description: 'Know what is happening, what comes next, and where decisions are needed.' },
-      { title: 'Transparent delivery', description: 'Focused milestones and regular demos make progress visible and expectations realistic.' },
-      { title: 'Maintainable architecture', description: 'Thoughtful engineering makes it easier to evolve your product as your needs grow.' },
-      { title: 'Long-term support', description: 'Stay supported after launch with a team that understands the product and its direction.' },
-    ],
   },
   about: {
     eyebrow: 'About akslet / 06',
     title: 'A small senior team that treats your product like its own.',
     paragraphs: [
-      'akslet is a software studio focused on building dependable products for growing companies. We keep teams small, communication direct and scope honest, so you always know what is being built and why.',
-      'We work with founders and internal product teams, and we stay involved after launch because that is where software proves itself.',
+      'akslet is a small senior software team partnering with founders and product groups to build dependable digital products. We keep scope clear, communicate directly and stay involved after launch.',
     ],
     linkText: 'Meet your engineering partner',
     principles: [
-      { number: '01', title: 'Engineering first', description: 'Clean architecture, automated tests and documented decisions, so the code remains easy to change.' },
-      { number: '02', title: 'Design with purpose', description: 'Every screen earns its place. We design for clarity and speed before decoration.' },
-      { number: '03', title: 'Plain communication', description: 'Regular demos, clear estimates and one point of contact from kickoff to support.' },
-      { number: '04', title: 'Built around your goals', description: 'We start with your users and business priorities, then focus effort on the outcomes that matter most.' },
-      { number: '05', title: 'Reliable after launch', description: 'Thoughtful testing, clear handover and ongoing support help your product stay dependable as it grows.' },
-    ],
-  },
-  questions: {
-    eyebrow: 'FAQ / 07',
-    title: 'Questions before we start.',
-    items: [
-      { question: 'How do projects usually start?', answer: 'We begin with a short discovery call, then a scoped proposal covering goals, timeline and cost. Once agreed, we run a focused kickoff and ship the first working version quickly.' },
-      { question: 'Can you work with our existing product or team?', answer: 'Yes. We can take over an existing codebase, extend it, or work alongside your in-house developers and designers.' },
-      { question: 'How do you price your work?', answer: 'Fixed-scope projects get a fixed quote. Ongoing or evolving work is billed monthly for a dedicated team. We explain both options and recommend the one that fits.' },
-      { question: 'Do you support the product after launch?', answer: 'Yes. Maintenance plans cover monitoring, updates, bug fixes and new features, so the product keeps improving after release.' },
-      { question: 'Who owns the code and designs?', answer: 'You do. Source code, designs and infrastructure access are handed over to you as the project progresses.' },
+      { number: '01', title: 'Engineering first', description: 'Clean architecture, automated tests and clear handover keep products maintainable and reliable.' },
+      { number: '02', title: 'Design with purpose', description: 'We prioritize user needs, business goals and clarity before decoration.' },
+      { number: '03', title: 'Plain communication', description: 'Direct estimates, regular demos and one accountable team from discovery through support.' },
     ],
   },
   callToAction: {
@@ -139,7 +100,7 @@ export const DEFAULT_SITE_CONTENT = {
     button: 'Start a conversation',
   },
   contact: {
-    eyebrow: 'Contact / 08',
+    eyebrow: 'Contact',
     title: 'Start the conversation.',
     description: 'Share a few details about your project and we will come back with questions and a proposed way forward.',
     steps: ['Describe your goals and timeline', 'We review and reply with next steps', 'Short discovery call to confirm scope'],
@@ -152,21 +113,8 @@ export const DEFAULT_SITE_CONTENT = {
     formTitle: 'Project details',
     messagePlaceholder: 'What are you building, and what does success look like?',
     submitLabel: 'Send message',
-    projectOptions: ['Web platform', 'Mobile app', 'AI integration', 'Cloud & DevOps', 'UI/UX design', 'Not sure yet'],
+    projectOptions: ['All Website', 'Mobile App', 'Digital Marketing', 'Custom Solutions', 'Suggestions', 'Hiring'],
     extraQuestions: [],
-  },
-  suggestions: {
-    eyebrow: 'Help us improve / 09',
-    title: 'Have a suggestion for us?',
-    description: 'We are always looking for ways to make our website and services better. Share an idea, point out something we can improve, or simply let us know what you think.',
-    nameLabel: 'Name (optional)',
-    namePlaceholder: 'Your name',
-    emailLabel: 'Email address (required)',
-    emailPlaceholder: 'you@company.com',
-    messageLabel: 'Your suggestion',
-    messagePlaceholder: 'What could we do better?',
-    submitLabel: 'Send suggestion',
-    successMessage: 'Thanks for sharing your suggestion. We appreciate it.',
   },
   footer: {
     description: 'Software solutions for companies that want to build, launch and grow with confidence.',
@@ -185,22 +133,19 @@ export type SiteContent = {
   brand: { name: string; email: string; logoUrl: string; navigation: { label: string; target: string }[] };
   hero: { eyebrow: string; title: string; highlight: string; tail: string; description: string; primaryCta: string; secondaryCta: string; points: string[] };
   technology: { label: string; items: string[] };
+  howWeWork: { label: string; items: string[] };
   services: {
     eyebrow: string;
     title: string;
     description: string;
-    items: { label: string; title: string; description: string; points: string[]; icon: string }[];
-    customCard: { label: string; title: string; description: string; points: string[]; icon: string; buttonLabel: string; buttonTarget: string };
+    items: { label: string; title: string; description: string; points: string[]; icon: string; buttonLabel: string; contactType: string }[];
+    customCard: { label: string; title: string; description: string; points: string[]; icon: string; buttonLabel: string; contactType: string };
   };
-  projects: { eyebrow: string; title: string; description: string; sampleNote: string; items: { category: string; title: string; description: string; tags: string[]; kind: string; imageUrl: string; liveUrl: string }[] };
-  process: { eyebrow: string; title: string; description: string; steps: { number: string; title: string; description: string }[] };
+  projects: { eyebrow: string; title: string; description: string; homeTitle: string; homeDescription: string; sampleNote: string; items: { category: string; title: string; description: string; tags: string[]; kind: string; imageUrl: string; liveUrl: string }[] };
   industries: { eyebrow: string; items: string[] };
-  whyakslet: { eyebrow: string; title: string; description: string; reasons: { title: string; description: string }[] };
   about: { eyebrow: string; title: string; paragraphs: string[]; linkText: string; principles: { number: string; title: string; description: string }[] };
-  questions: { eyebrow: string; title: string; items: { question: string; answer: string }[] };
   callToAction: { eyebrow: string; title: string; description: string; button: string };
   contact: { eyebrow: string; title: string; description: string; steps: string[]; nameLabel: string; namePlaceholder: string; emailLabel: string; emailPlaceholder: string; projectTypeLabel: string; projectTypePlaceholder: string; formTitle: string; messagePlaceholder: string; submitLabel: string; projectOptions: string[]; extraQuestions: { label: string; type: string; options: string[]; required: boolean }[] };
-  suggestions: { eyebrow: string; title: string; description: string; nameLabel: string; namePlaceholder: string; emailLabel: string; emailPlaceholder: string; messageLabel: string; messagePlaceholder: string; submitLabel: string; successMessage: string };
   footer: { description: string; navigationTitle: string; companyTitle: string; socialLinks: { label: string; url: string; icon: string; iconImageUrl: string }[]; legalText: string };
   policies: Record<PolicySlug, typeof DEFAULT_POLICY_CONTENT[PolicySlug]>;
 };
@@ -222,7 +167,49 @@ function mergeDefaults(defaultValue: unknown, savedValue: unknown): unknown {
 }
 
 export function normalizeSiteContent(savedValue: unknown): SiteContent {
-  const content = mergeDefaults(DEFAULT_SITE_CONTENT, savedValue) as SiteContent;
+  const content = mergeDefaults(DEFAULT_SITE_CONTENT, savedValue) as SiteContent & {
+    process?: unknown;
+    whyakslet?: unknown;
+    suggestions?: unknown;
+    questions?: unknown;
+  };
+  const saved = savedValue && typeof savedValue === 'object' && !Array.isArray(savedValue)
+    ? savedValue as Record<string, unknown>
+    : {};
+  const hasSavedHowWeWork = Object.prototype.hasOwnProperty.call(saved, 'howWeWork');
+  const legacyProcess = saved.process && typeof saved.process === 'object' && !Array.isArray(saved.process)
+    ? saved.process as { steps?: unknown }
+    : undefined;
+  if (!hasSavedHowWeWork && Array.isArray(legacyProcess?.steps)) {
+    const titles = legacyProcess.steps.flatMap((step) => {
+      if (!step || typeof step !== 'object' || Array.isArray(step)) return [];
+      const title = (step as { title?: unknown }).title;
+      return typeof title === 'string' ? [title] : [];
+    });
+    if (titles.length) content.howWeWork.items = titles;
+  } else if (!hasSavedHowWeWork && content.technology.label === 'How we work') {
+    content.howWeWork.items = content.technology.items;
+  }
+  const workflowItems = content.howWeWork.items
+    .map((item) => item.replace(/^\s*\d+\s*[.)-]?\s*/, '').trim())
+    .filter(Boolean);
+  content.howWeWork.items = Array.from(
+    { length: DEFAULT_SITE_CONTENT.howWeWork.items.length },
+    (_, index) => workflowItems[index] || DEFAULT_SITE_CONTENT.howWeWork.items[index],
+  );
+  if (content.technology.label === 'How we work') {
+    content.technology.label = DEFAULT_SITE_CONTENT.technology.label;
+    content.technology.items = [...FEATURED_TECHNOLOGIES];
+  }
+  content.technology.items = [...new Set([...content.technology.items, ...FEATURED_TECHNOLOGIES])].slice(0, 50);
+  delete content.process;
+  delete content.whyakslet;
+  delete content.suggestions;
+  delete content.questions;
+  content.brand.navigation = content.brand.navigation.filter((item) => {
+    const target = item.target.replace(/^#/, '').replace(/^\/+/, '');
+    return !['process', 'why-akslet', 'suggestions', 'faq'].includes(target);
+  });
   const industries = content.industries as SiteContent['industries'] & { title?: string; description?: string };
   delete industries.title;
   delete industries.description;
