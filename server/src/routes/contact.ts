@@ -24,14 +24,15 @@ contactRouter.post('/', asyncHandler(async (request, response) => {
     return;
   }
 
-  let recipientEmail = 'info@akslet.com';
+  const configuredRecipient = process.env.CONTACT_EMAIL?.trim();
+  let recipientEmail = configuredRecipient || 'info@akslet.com';
   if (SiteContent.db.readyState === 1) {
     const saved = await SiteContent.findById('main').lean();
     const savedContent = saved?.content && typeof saved.content === 'object'
       ? saved.content as { brand?: { email?: unknown }; contact?: { projectOptions?: unknown; extraQuestions?: unknown } }
       : undefined;
     const contact = savedContent?.contact;
-    if (typeof savedContent?.brand?.email === 'string' && savedContent.brand.email.trim()) {
+    if (!configuredRecipient && typeof savedContent?.brand?.email === 'string' && savedContent.brand.email.trim()) {
       recipientEmail = savedContent.brand.email.trim();
     }
     const projectOptions = Array.isArray(contact?.projectOptions) ? contact.projectOptions.filter((option): option is string => typeof option === 'string') : [];

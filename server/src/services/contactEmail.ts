@@ -1,7 +1,7 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import type { ContactInput } from '../routes/contact.js';
 
-const contactInbox = 'info@akslet.com';
+const contactInbox = process.env.CONTACT_EMAIL || 'info@akslet.com';
 const suggestionInbox = 'info@akslet.com';
 
 function createTransporter(): { transporter: Transporter; fromAddress: string } {
