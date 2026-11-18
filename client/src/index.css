@@ -373,7 +373,7 @@ html.motion-ready .reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
 #contact,
 #work,
 #about{
-	scroll-margin-top:68px;
+	scroll-margin-top:82px;
 }
 
 /* Seamless, numbered homepage workflow conveyor */
