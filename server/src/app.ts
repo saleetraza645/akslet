@@ -26,14 +26,14 @@ const publicSiteUrl = (
 const developmentOrigins = process.env.NODE_ENV === 'production'
   ? []
   : ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5174', 'http://127.0.0.1:5174'];
-const productionFallbackOrigins = process.env.NODE_ENV === 'production' && !configuredClientOrigins.length
+const productionSiteOrigins = process.env.NODE_ENV === 'production'
   ? [publicSiteUrl]
   : [];
 const allowedClientOrigins = new Set([
   ...configuredClientOrigins,
   ...configuredAdminPanelOrigins,
   ...developmentOrigins,
-  ...productionFallbackOrigins,
+  ...productionSiteOrigins,
 ]);
 const databaseStates: Record<number, string> = {
   0: 'disconnected',
