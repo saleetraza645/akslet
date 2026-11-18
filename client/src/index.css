@@ -369,6 +369,13 @@ html.motion-ready .reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
 	.stack-card,.hero-art,.hero-core-orbit,.art-orbit,.hero-cyan-glow{will-change:auto}
 }
 
+#services,
+#contact,
+#work,
+#about{
+	scroll-margin-top:68px;
+}
+
 /* Seamless, numbered homepage workflow conveyor */
 .how-we-work-strip{
 	position:relative;

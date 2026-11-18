@@ -712,11 +712,28 @@ export function HomePage() {
         ? 'contact'
         : null;
     if (!directSection) return;
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById(directSection)?.scrollIntoView({ block: 'start', behavior: 'instant' });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
+
+    let attempts = 0;
+    let frame = 0;
+    let timeout = 0;
+    const scrollToSection = () => {
+      frame = window.requestAnimationFrame(() => {
+        const target = document.getElementById(directSection);
+        if (target) {
+          target.scrollIntoView({ block: 'start', behavior: 'instant' });
+          return;
+        }
+        attempts += 1;
+        if (attempts < 12) timeout = window.setTimeout(scrollToSection, 50);
+      });
+    };
+    timeout = window.setTimeout(scrollToSection, 0);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timeout);
+    };
+  }, [location.pathname]);
 
   useEffect(() => {
     const directPath = ['/services', '/contact'].includes(location.pathname) ? location.pathname : null;
