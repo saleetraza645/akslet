@@ -6,10 +6,10 @@ import { PolicyPage } from './PolicyPage';
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
   { path: '/home', element: <Navigate to="/" replace /> },
-  { path: '/services', element: <Navigate to="/#services" replace /> },
+  { path: '/services', element: <HomePage /> },
   { path: '/work', element: <WorkPage /> },
   { path: '/about', element: <AboutPage /> },
-  { path: '/contact', element: <Navigate to="/#contact" replace /> },
+  { path: '/contact', element: <HomePage /> },
   { path: '/privacy-policy', element: <PolicyPage slug="privacy-policy" /> },
   { path: '/terms-of-service', element: <PolicyPage slug="terms-of-service" /> },
   { path: '/cookie-policy', element: <PolicyPage slug="cookie-policy" /> },

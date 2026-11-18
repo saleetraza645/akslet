@@ -82,7 +82,7 @@ function getNavigationPath(target: string): string {
   if (section === 'home') return '/';
   if (section === 'work') return '/work';
   if (section === 'about') return '/about';
-  return `/#${section}`;
+  return `/${section}`;
 }
 
 function Logo({ name, logoUrl }: { name: string; logoUrl: string }) {
@@ -169,7 +169,7 @@ function Header({ content }: { content: SiteContent }) {
     <button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
     <nav id="primary-navigation" className={`nav-panel ${menuOpen ? 'nav-panel-open' : ''}`} aria-label="Primary navigation">
       <ul className="nav-links">{content.brand.navigation.map((item, index) => <li key={`${item.target}-${index}`}><Link to={getNavigationPath(item.target)} onClick={() => setMenuOpen(false)}>{item.label}</Link></li>)}</ul>
-      <Link ref={ctaRef} className="button button-primary button-small nav-cta" to="/#contact" onClick={() => setMenuOpen(false)} onPointerEnter={() => animateCta(1.04)} onPointerLeave={() => animateCta(1)} onPointerDown={() => animateCta(0.98)} onPointerUp={() => animateCta(1.04)}>{content.hero.primaryCta}<ArrowUpRight size={15} /></Link>
+      <Link ref={ctaRef} className="button button-primary button-small nav-cta" to="/contact" onClick={() => setMenuOpen(false)} onPointerEnter={() => animateCta(1.04)} onPointerLeave={() => animateCta(1)} onPointerDown={() => animateCta(0.98)} onPointerUp={() => animateCta(1.04)}>{content.hero.primaryCta}<ArrowUpRight size={15} /></Link>
     </nav>
   </div></header>;
 }
@@ -195,7 +195,7 @@ function ServiceCard({ service }: { service: ServiceCardContent }) {
     <h3>{service.title}</h3>
     <p>{service.description}</p>
     <ul>{service.points.map((point, index) => <li key={`${point}-${index}`}><Check size={14} />{point}</li>)}</ul>
-    <Link className="button button-primary service-card-action" to={`/?type=${encodeURIComponent(service.contactType)}#contact`}>{service.buttonLabel}<ArrowRight size={16} /></Link>
+    <Link className="button button-primary service-card-action" to={`/contact?type=${encodeURIComponent(service.contactType)}`}>{service.buttonLabel}<ArrowRight size={16} /></Link>
   </article>;
 }
 
@@ -504,6 +504,7 @@ function ProjectSection({ projects, skipReveal = false }: { projects: SiteConten
   return <section ref={sectionRef} className="section work-section" id="work">
     <div className="page-wrap">
       <AnimatedSectionTitle label={projects.eyebrow} title={projects.title} text={projects.description} prefix="work" lines={titleLines} />
+      <Link className="button button-primary work-start-project" to="/contact">Start a Project<ArrowUpRight size={16} /></Link>
       <div className="project-grid">
         {projects.items.map((project, index) => {
           const liveUrl = safeProjectUrl(project.liveUrl ?? '');
@@ -550,7 +551,7 @@ function AboutSection({ about }: { about: SiteContent['about'] }) {
         <span className="eyebrow-label">{about.eyebrow}</span>
         <h2>{about.title}</h2>
         {about.paragraphs.length > 0 && <p>{about.paragraphs.join(' ')}</p>}
-        <Link className="text-link" to="/#contact">{about.linkText}<ArrowUpRight size={16} /></Link>
+        <Link className="text-link" to="/contact">{about.linkText}<ArrowUpRight size={16} /></Link>
       </div>
       <div className="principles">
         {principles.map((principle) => <article className="principle principle-reveal" key={`${principle.number}-${principle.title}`}>
@@ -624,8 +625,8 @@ function SiteFooter({ content }: { content: SiteContent }) {
         <div className="footer-reveal">
           <h2>{content.footer.companyTitle}</h2>
           <ul>
-            <li><Link to="/#services">Services</Link></li>
-            <li><Link to="/#contact">Contact</Link></li>
+            <li><Link to="/services">Services</Link></li>
+            <li><Link to="/contact">Contact</Link></li>
             {content.footer.socialLinks.map((social, index) => {
               const url = safeProjectUrl(social.url);
               if (!url) return null;
@@ -691,6 +692,9 @@ function usePageMetadata(content: SiteContent, title: string, description: strin
 
 export function HomePage() {
   const content = useSiteContent();
+  const location = useLocation();
+  const locationRef = useRef(location.pathname);
+  locationRef.current = location.pathname;
   const [heroVideoIndex, setHeroVideoIndex] = useState<0 | 1>(0);
   const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const heroRef = useRef<HTMLElement>(null);
@@ -699,6 +703,54 @@ export function HomePage() {
     const updatePreference = () => setReduceMotion(preference.matches);
     preference.addEventListener('change', updatePreference);
     return () => preference.removeEventListener('change', updatePreference);
+  }, []);
+
+  useEffect(() => {
+    const directSection = location.pathname === '/services'
+      ? 'services'
+      : location.pathname === '/contact'
+        ? 'contact'
+        : null;
+    if (!directSection) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(directSection)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    const directPath = ['/services', '/contact'].includes(location.pathname) ? location.pathname : null;
+    let frame = 0;
+    let directLock = Boolean(directPath);
+    const updateRouteFromScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        if (directLock) {
+          const target = document.getElementById(directPath === '/services' ? 'services' : 'contact');
+          if (target && Math.abs(target.getBoundingClientRect().top) < 260) directLock = false;
+          frame = 0;
+          return;
+        }
+        const marker = window.scrollY + 140;
+        let nextPath = '/';
+        const services = document.getElementById('services');
+        const contact = document.getElementById('contact');
+        if (contact && marker >= contact.offsetTop) nextPath = '/contact';
+        else if (services && marker >= services.offsetTop) nextPath = '/services';
+
+        if (locationRef.current !== nextPath) {
+          window.history.replaceState(window.history.state, '', nextPath);
+          locationRef.current = nextPath;
+        }
+        frame = 0;
+      });
+    };
+    updateRouteFromScroll();
+    window.addEventListener('scroll', updateRouteFromScroll, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', updateRouteFromScroll);
+    };
   }, []);
 
   useEffect(() => updateHomeSeo(content), [content]);
@@ -855,7 +907,7 @@ export function HomePage() {
       <div className="availability hero-badge"><span className="status-dot" />{content.hero.eyebrow}</div>
       <h1 className="hero-heading"><span className="hero-heading-line"><span className="hero-heading-line-inner">{content.hero.title}</span></span><span className="hero-heading-line"><span className="hero-heading-line-inner gradient-text">{content.hero.highlight}</span></span><span className="hero-heading-line"><span className="hero-heading-line-inner">{content.hero.tail}</span></span></h1>
       <p className="hero-description">{content.hero.description}</p>
-      <div className="hero-actions"><Link className="button button-primary" to="/#contact" onPointerEnter={(event) => animateHeroButton(event, true)} onPointerLeave={(event) => animateHeroButton(event, false)} onPointerDown={(event) => animateHeroButton(event, false)} onPointerUp={(event) => animateHeroButton(event, true)}>{content.hero.primaryCta}<ArrowRight size={17} /></Link><Link className="button button-quiet" to="/work" onPointerEnter={(event) => animateHeroButton(event, true)} onPointerLeave={(event) => animateHeroButton(event, false)} onPointerDown={(event) => animateHeroButton(event, false)} onPointerUp={(event) => animateHeroButton(event, true)}>{content.hero.secondaryCta}<ArrowUpRight size={16} /></Link></div>
+      <div className="hero-actions"><Link className="button button-primary" to="/contact" onPointerEnter={(event) => animateHeroButton(event, true)} onPointerLeave={(event) => animateHeroButton(event, false)} onPointerDown={(event) => animateHeroButton(event, false)} onPointerUp={(event) => animateHeroButton(event, true)}>{content.hero.primaryCta}<ArrowRight size={17} /></Link><Link className="button button-quiet" to="/work" onPointerEnter={(event) => animateHeroButton(event, true)} onPointerLeave={(event) => animateHeroButton(event, false)} onPointerDown={(event) => animateHeroButton(event, false)} onPointerUp={(event) => animateHeroButton(event, true)}>{content.hero.secondaryCta}<ArrowUpRight size={16} /></Link></div>
       <ul className="hero-points">{content.hero.points.map((point, index) => <li key={`${point}-${index}`}>{point}</li>)}</ul>
     </div><HeroArtwork brand={content.brand} /></div><div className="hero-base" /></section>
 
