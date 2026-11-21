@@ -74,7 +74,7 @@ export function PolicyPage({ slug }: { slug: string }) {
         <span className="eyebrow-label">{content.brand.name} / Policies</span>
         <h1>{policy.title}</h1>
         <p className="policy-updated">Last updated: {policy.updatedAt}</p>
-        <p className="policy-notice">These policies are a general baseline for the website, not jurisdiction-specific legal advice. Before launch, confirm that they match your company’s legal entity, actual data practices, and the laws that apply to your customers.</p>
+        {content.policies.legalNotice && <p className="policy-notice">{content.policies.legalNotice}</p>}
         {policy.sections.map((section, index) => <section key={`${section.heading}-${index}`}>
           <h2>{section.heading}</h2>
           {section.paragraphs.map((paragraph, paragraphIndex) => <p key={`${paragraphIndex}-${paragraph.slice(0, 24)}`}>{withContactEmail(paragraph)}</p>)}

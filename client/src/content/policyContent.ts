@@ -20,9 +20,14 @@ export type PolicyDocument = {
   sections: PolicySection[];
 };
 
+export type PolicyContent = {
+  legalNotice: string;
+} & Record<PolicySlug, PolicyDocument>;
+
 const updatedAt = 'November 13, 2026';
 
-export const DEFAULT_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
+export const DEFAULT_POLICY_CONTENT: PolicyContent = {
+  legalNotice: 'These policies are a general baseline for the website, not jurisdiction-specific legal advice. Before launch, confirm that they match your company’s legal entity, actual data practices, and the laws that apply to your customers.',
   'privacy-policy': {
     title: 'Privacy Policy',
     description: 'How akslet collects, uses, stores, protects, and shares personal information through its website.',

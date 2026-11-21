@@ -1,4 +1,4 @@
-import { DEFAULT_POLICY_CONTENT, type PolicySlug } from './policyContent';
+import { DEFAULT_POLICY_CONTENT, type PolicyContent } from './policyContent';
 
 export const FEATURED_TECHNOLOGIES = [
   'React', 'TypeScript', 'Node.js', 'MongoDB', 'Docker', 'AWS',
@@ -147,7 +147,7 @@ export type SiteContent = {
   callToAction: { eyebrow: string; title: string; description: string; button: string };
   contact: { eyebrow: string; title: string; description: string; steps: string[]; nameLabel: string; namePlaceholder: string; emailLabel: string; emailPlaceholder: string; projectTypeLabel: string; projectTypePlaceholder: string; formTitle: string; messagePlaceholder: string; submitLabel: string; projectOptions: string[]; extraQuestions: { label: string; type: string; options: string[]; required: boolean }[] };
   footer: { description: string; navigationTitle: string; companyTitle: string; socialLinks: { label: string; url: string; icon: string; iconImageUrl: string }[]; legalText: string };
-  policies: Record<PolicySlug, typeof DEFAULT_POLICY_CONTENT[PolicySlug]>;
+  policies: PolicyContent;
 };
 
 function mergeDefaults(defaultValue: unknown, savedValue: unknown): unknown {
