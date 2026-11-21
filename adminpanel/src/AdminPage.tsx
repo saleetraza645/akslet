@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronRight, Eye, EyeOff, Layers3, LoaderCircle, LogOut, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronRight, Eye, EyeOff, Layers3, LoaderCircle, LogOut, Plus, Save, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from '../../client/src/content/defaultSiteContent';
 import { apiAssetUrl, apiUrl } from './lib/api';
 import './admin.css';
@@ -10,6 +10,7 @@ const publicSiteLogoUrl = `${publicSiteUrl.replace(/\/+$/, '')}/akslet-brand-log
 type EditorValue = string | number | boolean | null | EditorValue[] | { [key: string]: EditorValue };
 type PathPart = string | number;
 type AdminApiResult = { message?: string; content?: SiteContent | null; url?: string };
+type SearchMatch = { sectionKey: string; sectionLabel: string; path: PathPart[]; fieldLabel: string; value: string };
 
 async function readAdminResponse(response: Response, fallbackMessage: string): Promise<AdminApiResult> {
   const body = await response.text();
@@ -43,6 +44,41 @@ const sections = [
   ['callToAction', 'Call to action'], ['contact', 'Contact form'], ['footer', 'Footer'], ['policies', 'Policies'],
 ] as const;
 
+function findSearchMatches(value: EditorValue, sectionKey: string, sectionLabel: string, query: string, path: PathPart[] = [sectionKey]): SearchMatch[] {
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  if (!normalizedQuery) return [];
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) => findSearchMatches(item, sectionKey, sectionLabel, query, [...path, index]));
+  }
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([key, child]) => findSearchMatches(child, sectionKey, sectionLabel, query, [...path, key]));
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return [];
+
+  const displayPath = path.slice(1).map((part) => typeof part === 'number' ? `Item ${part + 1}` : labelFromKey(part)).join(' / ');
+  const text = String(value);
+  return text.toLocaleLowerCase().includes(normalizedQuery) || displayPath.toLocaleLowerCase().includes(normalizedQuery)
+    ? [{ sectionKey, sectionLabel, path, fieldLabel: displayPath || sectionLabel, value: text }]
+    : [];
+}
+
+function SearchResultList({ matches, onSelect }: { matches: SearchMatch[]; onSelect: (match: SearchMatch) => void }) {
+  if (matches.length === 0) return <p className="admin-search-empty">No matching content found.</p>;
+  return <div className="admin-search-results" role="listbox">
+    {matches.slice(0, 8).map((match) => <button
+      className="admin-search-result"
+      type="button"
+      role="option"
+      key={match.path.join('.')}
+      onClick={() => onSelect(match)}
+    >
+      <span className="admin-search-result-heading">{match.sectionLabel}<span>{match.fieldLabel}</span></span>
+      <span className="admin-search-result-value">{match.value || 'Empty value'}</span>
+    </button>)}
+    {matches.length > 8 && <p className="admin-search-more">Showing 8 of {matches.length} matches.</p>}
+  </div>;
+}
+
 function labelFromKey(value: string): string {
   return value.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase());
 }
@@ -67,6 +103,7 @@ function blankItem(path: PathPart[]): EditorValue {
   if (key === 'items' && parent === 'projects') return { category: '', title: '', description: '', tags: [''], kind: 'dashboard', imageUrl: '', liveUrl: '' };
   if (key === 'sections' && path.at(-3) === 'policies') return { heading: '', paragraphs: [''], items: [] };
   if ((key === 'paragraphs' || key === 'items') && path.includes('policies')) return '';
+  if (key === 'blocks' && path.includes('policies')) return { type: 'paragraph', text: '' };
   if (key === 'principles') return { number: '', title: '', description: '' };
   if (key === 'navigation') return { label: '', target: '' };
   if (key === 'socialLinks') return { label: '', url: '', icon: 'Globe', iconImageUrl: '' };
@@ -87,7 +124,7 @@ function setAtPath(root: EditorValue, path: PathPart[], nextValue: EditorValue):
   return root;
 }
 
-function SiteImageEditor({ value, onChange, label, helpText }: { value: string; onChange: (value: string) => void; label: string; helpText: string }) {
+function SiteImageEditor({ value, onChange, label, helpText, path }: { value: string; onChange: (value: string) => void; label: string; helpText: string; path: PathPart[] }) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
 
@@ -118,7 +155,7 @@ function SiteImageEditor({ value, onChange, label, helpText }: { value: string; 
   }
 
   return <div className="editor-image-control">
-    <label className="editor-field"><span>{label} URL</span><input type="url" value={value} placeholder={`Paste a ${label.toLowerCase()} URL or upload a file`} onChange={(event) => onChange(event.target.value)} /></label>
+    <label className="editor-field" data-search-path={path.join('.')}><span>{label} URL</span><input type="url" value={value} placeholder={`Paste a ${label.toLowerCase()} URL or upload a file`} onChange={(event) => onChange(event.target.value)} /></label>
     <label className={`editor-upload-button ${uploading ? 'is-uploading' : ''}`}><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadImage(file); event.currentTarget.value = ''; }} /><span>{uploading ? 'Uploading image…' : 'Choose image from device'}</span><small>JPG, PNG, WebP, GIF · up to 5 MB</small></label>
     <p className="editor-image-help">{helpText}</p>
     {uploadError && <p className="editor-image-error" role="alert">{uploadError}</p>}
@@ -134,7 +171,7 @@ function EditorNode({ label, value, path, onChange }: { label: string; value: Ed
         {value.map((item, index) => <div className="editor-array-item" key={`${path.join('.')}-${index}`}>
           {typeof item === 'object' && item !== null
             ? <EditorNode label={`${labelFromKey(label)} ${index + 1}`} value={item} path={[...path, index]} onChange={onChange} />
-            : <input aria-label={`${labelFromKey(label)} ${index + 1}`} value={String(item ?? '')} onChange={(event) => onChange([...path, index], event.target.value)} />}
+            : <input data-search-path={[...path, index].join('.')} aria-label={`${labelFromKey(label)} ${index + 1}`} value={String(item ?? '')} onChange={(event) => onChange([...path, index], event.target.value)} />}
           <div className="editor-item-actions">
             <button type="button" title="Move up" aria-label="Move up" disabled={index === 0} onClick={() => { const reordered = [...value]; [reordered[index - 1], reordered[index]] = [reordered[index], reordered[index - 1]]; onChange(path, reordered); }}><ArrowUp size={15} /></button>
             <button type="button" title="Move down" aria-label="Move down" disabled={index === value.length - 1} onClick={() => { const reordered = [...value]; [reordered[index], reordered[index + 1]] = [reordered[index + 1], reordered[index]]; onChange(path, reordered); }}><ArrowDown size={15} /></button>
@@ -158,20 +195,20 @@ function EditorNode({ label, value, path, onChange }: { label: string; value: Ed
   }
 
   if (label === 'imageUrl' && typeof value === 'string') {
-    return <SiteImageEditor value={value} onChange={(nextValue) => onChange(path, nextValue)} label="Project image" helpText="Leave empty to use this project's default artwork." />;
+    return <SiteImageEditor value={value} onChange={(nextValue) => onChange(path, nextValue)} label="Project image" helpText="Leave empty to use this project's default artwork." path={path} />;
   }
 
   if (label === 'logoUrl' && typeof value === 'string') {
-    return <SiteImageEditor value={value} onChange={(nextValue) => onChange(path, nextValue)} label="Brand logo" helpText="Upload the logo mark; the brand name is displayed as separate text beside it." />;
+    return <SiteImageEditor value={value} onChange={(nextValue) => onChange(path, nextValue)} label="Brand logo" helpText="Upload the logo mark; the brand name is displayed as separate text beside it." path={path} />;
   }
 
   if (label === 'iconImageUrl' && typeof value === 'string') {
-    return <SiteImageEditor value={value} onChange={(nextValue) => onChange(path, nextValue)} label="Footer social icon" helpText="Optional image shown instead of the selected icon, constrained to the same 15 × 15 px size as the current footer icons." />;
+    return <SiteImageEditor value={value} onChange={(nextValue) => onChange(path, nextValue)} label="Footer social icon" helpText="Optional image shown instead of the selected icon, constrained to the same 15 × 15 px size as the current footer icons." path={path} />;
   }
 
   const text = String(value ?? '');
   const longText = text.length > 100 || /description|answer|paragraph|message|title|eyebrow|text|note/i.test(label);
-  return <label className="editor-field"><span>{labelFromKey(label)}</span>
+  return <label className="editor-field" data-search-path={path.join('.')}><span>{labelFromKey(label)}</span>
     {longText
       ? <textarea value={text} rows={Math.min(7, Math.max(3, Math.ceil(text.length / 80)))} onChange={(event) => onChange(path, event.target.value)} />
       : <input type={label.toLowerCase().includes('url') ? 'url' : 'text'} value={text} onChange={(event) => onChange(path, event.target.value)} />}
@@ -189,6 +226,47 @@ export function AdminPage() {
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [notice, setNotice] = useState<{ kind: 'success' | 'error' | 'info'; text: string }>({ kind: 'info', text: '' });
   const [saving, setSaving] = useState(false);
+  const [globalQuery, setGlobalQuery] = useState('');
+  const [sectionQuery, setSectionQuery] = useState('');
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [sectionSearchOpen, setSectionSearchOpen] = useState(false);
+  const [pendingFocusPath, setPendingFocusPath] = useState('');
+  const globalSearchRef = useRef<HTMLInputElement>(null);
+
+  const globalMatches = globalQuery.trim()
+    ? sections.flatMap(([key, label]) => findSearchMatches(content[key] as unknown as EditorValue, key, label, globalQuery))
+    : [];
+  const sectionLabel = sections.find(([key]) => key === activeSection)?.[1] ?? activeSection;
+  const sectionMatches = sectionQuery.trim()
+    ? findSearchMatches(content[activeSection as keyof SiteContent] as unknown as EditorValue, activeSection, sectionLabel, sectionQuery)
+    : [];
+
+  useEffect(() => {
+    function handleSearchShortcut(event: KeyboardEvent) {
+      if (authenticated && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setGlobalSearchOpen(true);
+        globalSearchRef.current?.focus();
+      }
+    }
+    window.addEventListener('keydown', handleSearchShortcut);
+    return () => window.removeEventListener('keydown', handleSearchShortcut);
+  }, [authenticated]);
+
+  useEffect(() => {
+    if (!pendingFocusPath) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = Array.from(document.querySelectorAll<HTMLElement>('[data-search-path]'))
+        .find((element) => element.dataset.searchPath === pendingFocusPath);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const control = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+        ? target
+        : target?.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
+      control?.focus({ preventScroll: true });
+      setPendingFocusPath('');
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeSection, pendingFocusPath]);
 
   useEffect(() => {
     document.title = 'Admin Panel | akslet';
@@ -278,6 +356,13 @@ export function AdminPage() {
     }
   }
 
+  function selectSearchMatch(match: SearchMatch) {
+    setActiveSection(match.sectionKey);
+    setPendingFocusPath(match.path.join('.'));
+    setGlobalSearchOpen(false);
+    setSectionSearchOpen(false);
+  }
+
   if (checkingSession) return <main className="admin-loading"><LoaderCircle className="spin" size={22} />Checking admin session</main>;
 
   if (!authenticated) return <main className="admin-login-page">
@@ -291,8 +376,43 @@ export function AdminPage() {
   const selected = content[activeSection as keyof SiteContent] as unknown as EditorValue;
   return <main className="admin-shell">
     <aside className="admin-sidebar"><a className="admin-brand" href={publicSiteUrl}><span className="admin-brand-icon"><img src={publicSiteLogoUrl} alt="" /></span>akslet<span className="admin-console-label">CMS</span></a><p className="admin-side-caption">WEBSITE CONTENT</p><nav aria-label="Content sections">{sections.map(([key, label]) => <button key={key} className={activeSection === key ? 'active' : ''} type="button" onClick={() => setActiveSection(key)}><Layers3 size={16} />{label}<ChevronRight size={14} /></button>)}</nav><a className="admin-view-site" href={publicSiteUrl}><ArrowLeft size={16} />View public website</a></aside>
-    <section className="admin-workspace"><header className="admin-topbar"><div><span className="admin-kicker">CONTENT MANAGER</span><h1>Edit your website</h1></div><div className="admin-top-actions"><span className="admin-user-chip">{email}</span><button className="admin-icon-button" type="button" title="Sign out" aria-label="Sign out" onClick={logout}><LogOut size={17} /></button></div></header>
-      <div className="admin-content-area"><div className="admin-editor-heading"><div><span className="admin-kicker">SECTION / {String(sections.findIndex(([key]) => key === activeSection) + 1).padStart(2, '0')}</span><h2>{sections.find(([key]) => key === activeSection)?.[1]}</h2><p>Edit the fields below, then save to publish your changes.</p></div><button className="admin-primary-button" type="button" onClick={saveContent} disabled={saving}>{saving ? <LoaderCircle className="spin" size={16} /> : <Save size={16} />}{saving ? 'Saving…' : 'Save changes'}</button></div>
+    <section className="admin-workspace"><header className="admin-topbar"><div><span className="admin-kicker">CONTENT MANAGER</span><h1>Edit your website</h1></div>
+      <div className="admin-global-search">
+        <Search size={17} aria-hidden="true" />
+        <input
+          ref={globalSearchRef}
+          type="search"
+          value={globalQuery}
+          placeholder="Search all website content"
+          aria-label="Search all website content"
+          aria-expanded={globalSearchOpen && Boolean(globalQuery.trim())}
+          onFocus={() => setGlobalSearchOpen(true)}
+          onChange={(event) => { setGlobalQuery(event.target.value); setGlobalSearchOpen(true); }}
+          onKeyDown={(event) => { if (event.key === 'Escape') setGlobalSearchOpen(false); }}
+        />
+        <kbd>Ctrl K</kbd>
+        {globalSearchOpen && globalQuery.trim() && <div className="admin-search-popover">
+          <SearchResultList matches={globalMatches} onSelect={selectSearchMatch} />
+        </div>}
+      </div>
+      <div className="admin-top-actions"><span className="admin-user-chip">{email}</span><button className="admin-icon-button" type="button" title="Sign out" aria-label="Sign out" onClick={logout}><LogOut size={17} /></button></div></header>
+      <div className="admin-content-area"><div className="admin-editor-heading"><div><span className="admin-kicker">SECTION / {String(sections.findIndex(([key]) => key === activeSection) + 1).padStart(2, '0')}</span><h2>{sectionLabel}</h2><p>Edit the fields below, then save to publish your changes.</p></div><button className="admin-primary-button" type="button" onClick={saveContent} disabled={saving}>{saving ? <LoaderCircle className="spin" size={16} /> : <Save size={16} />}{saving ? 'Saving…' : 'Save changes'}</button></div>
+        <div className="admin-section-search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            value={sectionQuery}
+            placeholder={`Search within ${sectionLabel}`}
+            aria-label={`Search within ${sectionLabel}`}
+            aria-expanded={sectionSearchOpen && Boolean(sectionQuery.trim())}
+            onFocus={() => setSectionSearchOpen(true)}
+            onChange={(event) => { setSectionQuery(event.target.value); setSectionSearchOpen(true); }}
+            onKeyDown={(event) => { if (event.key === 'Escape') setSectionSearchOpen(false); }}
+          />
+          {sectionSearchOpen && sectionQuery.trim() && <div className="admin-section-search-results">
+            <SearchResultList matches={sectionMatches} onSelect={selectSearchMatch} />
+          </div>}
+        </div>
         {notice.text && <p className={`admin-notice admin-work-notice ${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.kind === 'success' && <Check size={16} />}{notice.text}</p>}
         <div className="admin-editor-card"><EditorNode label={activeSection} value={selected} path={[activeSection]} onChange={(path, value) => setContent((current) => setAtPath(current as unknown as EditorValue, path, value) as unknown as SiteContent)} /></div>
         <div className="admin-editor-footer"><span>Changes are stored in your MongoDB database.</span><button type="button" className="admin-save-bottom" onClick={saveContent} disabled={saving}><Save size={15} />Save changes</button></div>

@@ -1,3 +1,7 @@
+import privacyPolicyMarkdown from './policies/privacy-policy.md?raw';
+import termsOfServiceMarkdown from './policies/terms-of-service.md?raw';
+import acceptableUsePolicyMarkdown from './policies/acceptable-use-policy.md?raw';
+
 export const POLICY_SLUGS = [
   'privacy-policy',
   'terms-of-service',
@@ -9,9 +13,15 @@ export type PolicySlug = typeof POLICY_SLUGS[number];
 
 export type PolicySection = {
   heading: string;
+  level?: 2 | 3;
   paragraphs: string[];
   items?: string[];
+  blocks?: PolicyBlock[];
 };
+
+export type PolicyBlock =
+  | { type: 'paragraph'; text: string }
+  | { type: 'list'; items: string[] };
 
 export type PolicyDocument = {
   title: string;
@@ -26,8 +36,7 @@ export type PolicyContent = {
 
 const updatedAt = 'November 13, 2026';
 
-export const DEFAULT_POLICY_CONTENT: PolicyContent = {
-  legalNotice: 'These policies are a general baseline for the website, not jurisdiction-specific legal advice. Before launch, confirm that they match your company’s legal entity, actual data practices, and the laws that apply to your customers.',
+const BASE_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
   'privacy-policy': {
     title: 'Privacy Policy',
     description: 'How akslet collects, uses, stores, protects, and shares personal information through its website.',
@@ -566,4 +575,68 @@ export const DEFAULT_POLICY_CONTENT: PolicyContent = {
       },
     ],
   },
+};
+
+function parsePolicyMarkdown(markdown: string, description: string): PolicyDocument {
+  const lines = markdown.split(/\r?\n/);
+  const titleLine = lines.find((line) => line.startsWith('# ')) ?? '';
+  const title = titleLine.split('—').at(-1)?.trim() ?? titleLine.slice(2).trim();
+  const updatedAt = lines.find((line) => line.startsWith('**Last Updated:'))
+    ?.match(/^\*\*Last Updated:\s*(.*?)\*\*$/)?.[1] ?? '';
+  const sections: PolicySection[] = [];
+  let currentSection: PolicySection | undefined;
+  let paragraphLines: string[] = [];
+  let listItems: string[] = [];
+
+  function flushParagraph() {
+    if (!currentSection || paragraphLines.length === 0) return;
+    currentSection.blocks?.push({ type: 'paragraph', text: paragraphLines.join(' ') });
+    paragraphLines = [];
+  }
+
+  function flushList() {
+    if (!currentSection || listItems.length === 0) return;
+    currentSection.blocks?.push({ type: 'list', items: listItems });
+    listItems = [];
+  }
+
+  for (const line of lines) {
+    if (line.startsWith('## ') || line.startsWith('### ')) {
+      flushParagraph();
+      flushList();
+      const level = line.startsWith('### ') ? 3 : 2;
+      currentSection = { heading: line.replace(/^#{2,3}\s+/, ''), level, paragraphs: [], blocks: [] };
+      sections.push(currentSection);
+    } else if (line.startsWith('- ')) {
+      flushParagraph();
+      listItems.push(line.slice(2).trim());
+    } else if (!line.trim() || line.startsWith('# ') || line.startsWith('**Last Updated:')) {
+      flushParagraph();
+      flushList();
+    } else if (currentSection) {
+      flushList();
+      paragraphLines.push(line.trim());
+    }
+  }
+  flushParagraph();
+  flushList();
+
+  return { title, description, updatedAt, sections };
+}
+
+export const DEFAULT_POLICY_CONTENT: PolicyContent = {
+  legalNotice: 'These policies are a general baseline for the website, not jurisdiction-specific legal advice. Before launch, confirm that they match your company’s legal entity, actual data practices, and the laws that apply to your customers.',
+  ...BASE_POLICY_CONTENT,
+  'privacy-policy': parsePolicyMarkdown(
+    privacyPolicyMarkdown,
+    'How AKSLET collects, uses, stores, protects, and shares personal information through its website.',
+  ),
+  'terms-of-service': parsePolicyMarkdown(
+    termsOfServiceMarkdown,
+    'Terms governing access to and use of the AKSLET website.',
+  ),
+  'acceptable-use-policy': parsePolicyMarkdown(
+    acceptableUsePolicyMarkdown,
+    'Permitted and prohibited uses of the AKSLET website and its forms.',
+  ),
 };

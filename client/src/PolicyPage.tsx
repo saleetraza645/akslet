@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
-import { POLICY_SLUGS, type PolicySlug } from './content/policyContent';
+import { POLICY_SLUGS, type PolicyBlock, type PolicySlug } from './content/policyContent';
 import { apiAssetUrl, apiUrl, SITE_URL } from './lib/api';
 
 const siteUrl = SITE_URL;
@@ -14,6 +14,20 @@ function updateMeta(selector: string, key: string, value: string, attribute: 'na
     document.head.append(element);
   }
   element.content = value;
+}
+
+function renderPolicyText(value: string): ReactNode {
+  const tokens = value.split(/(\[[^\]]+\]\((?:mailto:|https?:\/\/)[^)]+\)|\*\*[^*]+\*\*)/g);
+  return tokens.map((token, index) => {
+    const link = token.match(/^\[([^\]]+)\]\((mailto:[^)]+|https?:\/\/[^)]+)\)$/);
+    if (link) {
+      return <a key={index} href={link[2]}>{link[1].replace(/\*\*(.*?)\*\*/g, '$1')}</a>;
+    }
+    if (token.startsWith('**') && token.endsWith('**')) {
+      return <strong key={index}>{token.slice(2, -2)}</strong>;
+    }
+    return token;
+  });
 }
 
 export function PolicyPage({ slug }: { slug: string }) {
@@ -75,11 +89,18 @@ export function PolicyPage({ slug }: { slug: string }) {
         <h1>{policy.title}</h1>
         <p className="policy-updated">Last updated: {policy.updatedAt}</p>
         {content.policies.legalNotice && <p className="policy-notice">{content.policies.legalNotice}</p>}
-        {policy.sections.map((section, index) => <section key={`${section.heading}-${index}`}>
-          <h2>{section.heading}</h2>
-          {section.paragraphs.map((paragraph, paragraphIndex) => <p key={`${paragraphIndex}-${paragraph.slice(0, 24)}`}>{withContactEmail(paragraph)}</p>)}
-          {section.items && <ul>{section.items.map((item, itemIndex) => <li key={`${itemIndex}-${item.slice(0, 24)}`}>{withContactEmail(item)}</li>)}</ul>}
-        </section>)}
+        {policy.sections.map((section, index) => {
+          const blocks: PolicyBlock[] = section.blocks ?? [
+            ...section.paragraphs.map((text) => ({ type: 'paragraph' as const, text })),
+            ...(section.items?.length ? [{ type: 'list' as const, items: section.items }] : []),
+          ];
+          return <section key={`${section.heading}-${index}`}>
+            {section.level === 3 ? <h3>{section.heading}</h3> : <h2>{section.heading}</h2>}
+            {blocks.map((block, blockIndex) => block.type === 'list'
+              ? <ul key={`${blockIndex}-list`}>{block.items.map((item, itemIndex) => <li key={`${itemIndex}-${item.slice(0, 24)}`}>{renderPolicyText(withContactEmail(item))}</li>)}</ul>
+              : <p key={`${blockIndex}-${block.text.slice(0, 24)}`}>{renderPolicyText(withContactEmail(block.text))}</p>)}
+          </section>;
+        })}
         <p className="policy-contact">Contact: <a href={`mailto:${contactEmail}`}>{contactEmail}</a></p>
       </article>
       <nav className="policy-nav" aria-label="Other policies">
