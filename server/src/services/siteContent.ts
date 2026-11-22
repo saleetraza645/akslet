@@ -2,6 +2,7 @@ import { SiteContent } from '../models/SiteContent.js';
 
 const FACEBOOK_FOOTER_MIGRATION = 'facebook-footer-link-v1';
 const POLICY_CONTENT_MIGRATION = 'updated-policy-documents-v1';
+const POLICY_PAGE_SPLIT_MIGRATION = 'split-policy-pages-v1';
 const facebookFooterLink = {
   label: 'Facebook',
   url: 'https://www.facebook.com/profile.php?id=61596218657900',
@@ -18,10 +19,11 @@ export async function loadSiteContent() {
   if (!saved) return null;
   const hasFacebookMigration = saved.migrations?.includes(FACEBOOK_FOOTER_MIGRATION) ?? false;
   const hasPolicyMigration = saved.migrations?.includes(POLICY_CONTENT_MIGRATION) ?? false;
-  if (hasFacebookMigration && hasPolicyMigration) return saved.content;
+  const hasPolicyPageSplitMigration = saved.migrations?.includes(POLICY_PAGE_SPLIT_MIGRATION) ?? false;
+  if (hasFacebookMigration && hasPolicyMigration && hasPolicyPageSplitMigration) return saved.content;
 
   let content = isRecord(saved.content) ? saved.content : null;
-  if (content && !hasPolicyMigration) {
+  if (content && (!hasPolicyMigration || !hasPolicyPageSplitMigration)) {
     content = { ...content };
     delete content.policies;
   }
@@ -36,6 +38,7 @@ export async function loadSiteContent() {
   const migrationsToAdd = [
     ...(!hasFacebookMigration ? [FACEBOOK_FOOTER_MIGRATION] : []),
     ...(!hasPolicyMigration ? [POLICY_CONTENT_MIGRATION] : []),
+    ...(!hasPolicyPageSplitMigration ? [POLICY_PAGE_SPLIT_MIGRATION] : []),
   ];
 
   const result = await SiteContent.updateOne(

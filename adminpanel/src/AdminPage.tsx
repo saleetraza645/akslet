@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronRight, Eye, EyeOff, Layers3, LoaderCircle, LogOut, Plus, Save, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from '../../client/src/content/defaultSiteContent';
+import type { PolicySlug } from '../../client/src/content/policyContent';
 import { apiAssetUrl, apiUrl } from './lib/api';
 import './admin.css';
 
@@ -41,8 +42,16 @@ function getAdminError(error: unknown, fallbackMessage: string): string {
 const sections = [
   ['brand', 'Brand & Navigation'], ['hero', 'Homepage Hero'], ['technology', 'Technologies we build with'],
   ['services', 'Services'], ['industries', 'Industries'], ['projects', 'Projects'], ['howWeWork', 'How we work'], ['about', 'About'],
-  ['callToAction', 'Call to action'], ['contact', 'Contact form'], ['footer', 'Footer'], ['policies', 'Policies'],
+  ['callToAction', 'Call to action'], ['contact', 'Contact form'], ['footer', 'Footer'],
+  ['privacy-policy', 'Privacy Policy'], ['terms-of-service', 'Terms of Service'], ['cookie-policy', 'Cookie Policy'], ['acceptable-use-policy', 'Acceptable Use Policy'],
 ] as const;
+
+const policySectionSlugs = new Set<PolicySlug>([
+  'privacy-policy',
+  'terms-of-service',
+  'cookie-policy',
+  'acceptable-use-policy',
+]);
 
 function findSearchMatches(value: EditorValue, sectionKey: string, sectionLabel: string, query: string, path: PathPart[] = [sectionKey]): SearchMatch[] {
   const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -234,11 +243,15 @@ export function AdminPage() {
   const globalSearchRef = useRef<HTMLInputElement>(null);
 
   const globalMatches = globalQuery.trim()
-    ? sections.flatMap(([key, label]) => findSearchMatches(content[key] as unknown as EditorValue, key, label, globalQuery))
+    ? sections.flatMap(([key, label]) => policySectionSlugs.has(key as PolicySlug)
+      ? findSearchMatches(content.policies[key as PolicySlug] as unknown as EditorValue, key, label, globalQuery, ['policies', key])
+      : findSearchMatches(content[key as keyof SiteContent] as unknown as EditorValue, key, label, globalQuery))
     : [];
   const sectionLabel = sections.find(([key]) => key === activeSection)?.[1] ?? activeSection;
   const sectionMatches = sectionQuery.trim()
-    ? findSearchMatches(content[activeSection as keyof SiteContent] as unknown as EditorValue, activeSection, sectionLabel, sectionQuery)
+    ? policySectionSlugs.has(activeSection as PolicySlug)
+      ? findSearchMatches(content.policies[activeSection as PolicySlug] as unknown as EditorValue, activeSection, sectionLabel, sectionQuery, ['policies', activeSection])
+      : findSearchMatches(content[activeSection as keyof SiteContent] as unknown as EditorValue, activeSection, sectionLabel, sectionQuery)
     : [];
 
   useEffect(() => {
@@ -373,7 +386,11 @@ export function AdminPage() {
     </div></section>
   </main>;
 
-  const selected = content[activeSection as keyof SiteContent] as unknown as EditorValue;
+  const activePolicySlug = policySectionSlugs.has(activeSection as PolicySlug) ? activeSection as PolicySlug : undefined;
+  const selected = activePolicySlug
+    ? content.policies[activePolicySlug] as unknown as EditorValue
+    : content[activeSection as keyof SiteContent] as unknown as EditorValue;
+  const selectedPath: PathPart[] = activePolicySlug ? ['policies', activePolicySlug] : [activeSection];
   return <main className="admin-shell">
     <aside className="admin-sidebar"><a className="admin-brand" href={publicSiteUrl}><span className="admin-brand-icon"><img src={publicSiteLogoUrl} alt="" /></span>akslet<span className="admin-console-label">CMS</span></a><p className="admin-side-caption">WEBSITE CONTENT</p><nav aria-label="Content sections">{sections.map(([key, label]) => <button key={key} className={activeSection === key ? 'active' : ''} type="button" onClick={() => setActiveSection(key)}><Layers3 size={16} />{label}<ChevronRight size={14} /></button>)}</nav><a className="admin-view-site" href={publicSiteUrl}><ArrowLeft size={16} />View public website</a></aside>
     <section className="admin-workspace"><header className="admin-topbar"><div><span className="admin-kicker">CONTENT MANAGER</span><h1>Edit your website</h1></div>
@@ -414,7 +431,7 @@ export function AdminPage() {
           </div>}
         </div>
         {notice.text && <p className={`admin-notice admin-work-notice ${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.kind === 'success' && <Check size={16} />}{notice.text}</p>}
-        <div className="admin-editor-card"><EditorNode label={activeSection} value={selected} path={[activeSection]} onChange={(path, value) => setContent((current) => setAtPath(current as unknown as EditorValue, path, value) as unknown as SiteContent)} /></div>
+        <div className="admin-editor-card"><EditorNode label={activePolicySlug ? sectionLabel : activeSection} value={selected} path={selectedPath} onChange={(path, value) => setContent((current) => setAtPath(current as unknown as EditorValue, path, value) as unknown as SiteContent)} /></div>
         <div className="admin-editor-footer"><span>Changes are stored in your MongoDB database.</span><button type="button" className="admin-save-bottom" onClick={saveContent} disabled={saving}><Save size={15} />Save changes</button></div>
       </div>
     </section>

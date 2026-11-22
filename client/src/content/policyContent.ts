@@ -27,6 +27,7 @@ export type PolicyDocument = {
   title: string;
   description: string;
   updatedAt: string;
+  legalNotice?: string;
   sections: PolicySection[];
 };
 
@@ -35,6 +36,7 @@ export type PolicyContent = {
 } & Record<PolicySlug, PolicyDocument>;
 
 const updatedAt = 'November 13, 2026';
+const legalNotice = 'These policies are a general baseline for the website, not jurisdiction-specific legal advice. Before launch, confirm that they match your company’s legal entity, actual data practices, and the laws that apply to your customers.';
 
 const BASE_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
   'privacy-policy': {
@@ -367,6 +369,7 @@ const BASE_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
     title: 'Cookie Policy',
     description: 'How akslet uses cookies and similar technologies on its website.',
     updatedAt,
+    legalNotice,
     sections: [
       {
         heading: '1. Introduction',
@@ -621,7 +624,7 @@ function parsePolicyMarkdown(markdown: string, description: string): PolicyDocum
   flushParagraph();
   flushList();
 
-  return { title, description, updatedAt, sections };
+  return { title, description, updatedAt, legalNotice, sections };
 }
 
 export const DEFAULT_POLICY_CONTENT: PolicyContent = {

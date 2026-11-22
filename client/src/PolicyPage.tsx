@@ -88,7 +88,7 @@ export function PolicyPage({ slug }: { slug: string }) {
         <span className="eyebrow-label">{content.brand.name} / Policies</span>
         <h1>{policy.title}</h1>
         <p className="policy-updated">Last updated: {policy.updatedAt}</p>
-        {content.policies.legalNotice && <p className="policy-notice">{content.policies.legalNotice}</p>}
+        {(policy.legalNotice || content.policies.legalNotice) && <p className="policy-notice">{policy.legalNotice || content.policies.legalNotice}</p>}
         {policy.sections.map((section, index) => {
           const blocks: PolicyBlock[] = section.blocks ?? [
             ...section.paragraphs.map((text) => ({ type: 'paragraph' as const, text })),
