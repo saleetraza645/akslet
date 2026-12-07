@@ -6,7 +6,7 @@ akslet is a TypeScript MERN monorepo. The Vite + React public website is in `cli
 
 - Node.js 20.19 or newer
 - npm 10 or newer
-- SMTP credentials from your email provider for contact delivery
+- A verified Resend sending domain and API key for email delivery
 - MongoDB for saving admin edits and optionally storing contact requests
 
 ## Setup
@@ -14,7 +14,7 @@ akslet is a TypeScript MERN monorepo. The Vite + React public website is in `cli
 1. Install dependencies with `npm install`.
 2. Copy `server/.env.example` to `server/.env`. Client and admin build overrides can be set in `client/.env` and `adminpanel/.env`.
 3. Set a private strong `ADMIN_PASSWORD` and replace `ADMIN_SESSION_SECRET` with a unique random value of at least 32 characters in `server/.env`. Keep environment files private and never commit them.
-4. Configure `MONGODB_URI`; MongoDB is required to save admin edits. Set SMTP values from your mail provider to deliver contact requests and website suggestions.
+4. Configure `MONGODB_URI`; MongoDB is required to save admin edits. Verify your sending domain in Resend, then set `RESEND_API_KEY` and `RESEND_FROM` to deliver contact requests and website suggestions.
 5. Start the website, API, and separate admin panel with `npm run dev`.
 6. Open the public site at `http://localhost:5173`, the admin panel at `http://localhost:5174`, or the API health check at `http://localhost:4000/api/health`.
 
@@ -35,7 +35,7 @@ The admin panel edits brand details and logo, navigation, homepage sections, ten
 
 Visitors can send a suggestion from `/suggestions`. Suggestions are emailed to `info@akslet.com` when Resend is configured; an optional name and required email address are included for reply, and suggestions are not stored in MongoDB. Verify the sending domain in Resend, then configure `RESEND_API_KEY` and `RESEND_FROM`. Submissions are rate limited.
 
-Contact submissions are validated on both client and server, rate limited, and emailed to the contact email configured in the admin panel; when MongoDB is connected, a copy is also stored. Configure `RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_EMAIL`, `CLIENT_ORIGIN`, and `ADMIN_PANEL_ORIGIN` before production use. Render sets `PORT` automatically; the API listens on `PORT` or `API_PORT`. The API trusts one reverse-proxy hop for visitor IP detection and rate limiting; keep this setting aligned with the hosting provider's proxy topology.
+Contact submissions are validated on both client and server, rate limited, and emailed to the contact email configured in the admin panel; the submitter's name is used as the sender display name and their email is the reply-to address. A phone number and one JPG, PNG, WebP, or GIF image (up to 10 MB) are optional; when MongoDB is connected, the phone number is stored with the inquiry. Configure `RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_EMAIL`, `CLIENT_ORIGIN`, and `ADMIN_PANEL_ORIGIN` before production use. Render sets `PORT` automatically; the API listens on `PORT` or `API_PORT`. The API trusts one reverse-proxy hop for visitor IP detection and rate limiting; keep this setting aligned with the hosting provider's proxy topology.
 
 ## Frontend Deployment
 

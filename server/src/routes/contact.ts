@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import multer from 'multer';
 import { z } from 'zod';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { Contact } from '../models/Contact.js';
@@ -7,20 +8,88 @@ import { sendContactEmail } from '../services/contactEmail.js';
 
 export const contactRouter = Router();
 
+const maxImageSizeBytes = 10 * 1024 * 1024;
+const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const uploadContactImage = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: maxImageSizeBytes, files: 1, fieldSize: 64 * 1024 },
+  fileFilter: (_request, file, callback) => {
+    if (allowedImageTypes.has(file.mimetype)) callback(null, true);
+    else callback(new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname));
+  },
+}).single('attachment');
+
 const contactSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),
+  phone: z.string().trim().max(40).default(''),
   type: z.string().trim().min(1).max(120),
   message: z.string().trim().min(10).max(5000),
   answers: z.record(z.string(), z.string().max(2000)).default({}),
 }).strict();
+const contactFormSchema = contactSchema.omit({ answers: true }).extend({
+  answers: z.union([contactSchema.shape.answers, z.string()]).default({}),
+}).strict();
 
 export type ContactInput = z.infer<typeof contactSchema>;
 
-contactRouter.post('/', asyncHandler(async (request, response) => {
-  const parsed = contactSchema.safeParse(request.body);
+function hasValidImageSignature(file: Express.Multer.File): boolean {
+  const { buffer, mimetype } = file;
+  switch (mimetype) {
+    case 'image/jpeg':
+      return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    case 'image/png':
+      return buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    case 'image/gif': {
+      const signature = buffer.toString('ascii', 0, 6);
+      return signature === 'GIF87a' || signature === 'GIF89a';
+    }
+    case 'image/webp':
+      return buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
+    default:
+      return false;
+  }
+}
+
+contactRouter.post('/', (request, response, next) => {
+  uploadContactImage(request, response, (error) => {
+    if (error instanceof multer.MulterError) {
+      const tooLarge = error.code === 'LIMIT_FILE_SIZE';
+      response.status(tooLarge ? 413 : 400).json({
+        message: tooLarge ? 'Image must be 10 MB or smaller.' : 'Attach one JPG, PNG, WebP, or GIF image.',
+      });
+      return;
+    }
+    if (error) {
+      next(error);
+      return;
+    }
+    next();
+  });
+}, asyncHandler(async (request, response) => {
+  const parsedForm = contactFormSchema.safeParse(request.body);
+  if (!parsedForm.success) {
+    response.status(400).json({ message: 'Please check the submitted details.', errors: parsedForm.error.flatten().fieldErrors });
+    return;
+  }
+
+  let answers: unknown = parsedForm.data.answers;
+  if (typeof answers === 'string') {
+    try {
+      answers = JSON.parse(answers);
+    } catch {
+      response.status(400).json({ message: 'Please check the additional form answers.' });
+      return;
+    }
+  }
+  const parsed = contactSchema.safeParse({ ...parsedForm.data, answers });
   if (!parsed.success) {
     response.status(400).json({ message: 'Please check the submitted details.', errors: parsed.error.flatten().fieldErrors });
+    return;
+  }
+
+  if (request.file && !hasValidImageSignature(request.file)) {
+    response.status(400).json({ message: 'The attachment is not a valid JPG, PNG, WebP, or GIF image.' });
     return;
   }
 
@@ -52,7 +121,7 @@ contactRouter.post('/', asyncHandler(async (request, response) => {
   }
 
   try {
-    await sendContactEmail(parsed.data, recipientEmail);
+    await sendContactEmail(parsed.data, recipientEmail, request.file);
   } catch (error) {
     console.error('Contact email delivery failed:', error);
     response.status(503).json({ message: 'We could not deliver your message right now. Please try again shortly.' });

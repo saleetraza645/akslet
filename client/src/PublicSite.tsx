@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { ArrowRight, ArrowUpRight, BadgeCheck, Building2, Check, Cloud, Code2, Facebook, Github, Globe, Instagram, Layers3, Linkedin, Menu, MessageSquareText, Smartphone, Workflow, X, Youtube, Zap } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { LucideIcon } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
-import { apiAssetUrl, apiUrl, SITE_URL, contactSchema, sendContactRequest, type ContactInput } from './lib/api';
+import { apiAssetUrl, apiUrl, CONTACT_IMAGE_MIME_TYPES, MAX_CONTACT_IMAGE_SIZE_BYTES, SITE_URL, contactSchema, sendContactRequest } from './lib/api';
 
 const serviceIcons: Record<string, LucideIcon> = { Code2, Smartphone, Zap, Cloud, Layers3, ArrowUpRight, Building2, Workflow, BadgeCheck, Globe };
 const socialIcons: Record<string, LucideIcon> = { Facebook, Github, Globe, Instagram, Linkedin, Youtube };
@@ -425,6 +425,8 @@ function AnimatedSectionTitle({ label, title, text, prefix, lines }: {
 function ContactForm({ content }: { content: SiteContent }) {
   const [status, setStatus] = useState<{ kind: 'idle' | 'error' | 'success'; message: string }>({ kind: 'idle', message: '' });
   const [sending, setSending] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [attachmentLabel, setAttachmentLabel] = useState('');
   const location = useLocation();
   const [selectedProjectType, setSelectedProjectType] = useState(content.contact.projectOptions[0] ?? '');
 
@@ -436,39 +438,68 @@ function ContactForm({ content }: { content: SiteContent }) {
     setSelectedProjectType(nextType);
   }, [content.contact.projectOptions, location.search]);
 
+  function handleAttachmentChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    if (!file) {
+      setAttachmentLabel('');
+      return;
+    }
+    if (file.size > MAX_CONTACT_IMAGE_SIZE_BYTES) {
+      event.currentTarget.value = '';
+      setAttachmentLabel('');
+      setStatus({ kind: 'error', message: 'Choose an image that is 10 MB or smaller.' });
+      return;
+    }
+    if (!CONTACT_IMAGE_MIME_TYPES.some((type) => type === file.type)) {
+      event.currentTarget.value = '';
+      setAttachmentLabel('');
+      setStatus({ kind: 'error', message: 'Choose a JPG, PNG, WebP, or GIF image.' });
+      return;
+    }
+    setAttachmentLabel(`${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`);
+    setStatus({ kind: 'idle', message: '' });
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const formData = new FormData(form);
+    const selectedFile = formData.get('attachment');
+    const attachment = selectedFile instanceof File && selectedFile.size > 0 ? selectedFile : undefined;
     const answers: Record<string, string> = {};
     content.contact.extraQuestions.forEach((question, index) => { answers[question.label] = String(formData.get(`extra-${index}`) ?? ''); });
     const parsed = contactSchema.safeParse({
       name: formData.get('name'), email: formData.get('email'), type: formData.get('type'),
-      message: formData.get('message'), answers,
+      phone: formData.get('phone'), message: formData.get('message'), answers,
     });
     if (!parsed.success) {
       setStatus({ kind: 'error', message: parsed.error.issues[0]?.message ?? 'Check your details and try again.' });
       return;
     }
     setSending(true);
+    setUploadProgress(attachment ? 0 : null);
     setStatus({ kind: 'idle', message: '' });
     try {
-      await sendContactRequest(parsed.data as ContactInput);
+      await sendContactRequest(parsed.data, attachment, attachment ? setUploadProgress : undefined);
       form.reset();
+      setAttachmentLabel('');
       setStatus({ kind: 'success', message: 'Thanks. Your project note has been sent.' });
     } catch (error) {
       setStatus({ kind: 'error', message: error instanceof Error ? error.message : 'Your message could not be sent. Please try again.' });
     } finally {
       setSending(false);
+      setUploadProgress(null);
     }
   }
 
   return <form className="contact-form contact-reveal" onSubmit={handleSubmit}>
     <div className="form-row"><div className="field"><label htmlFor="contact-name">{content.contact.nameLabel}</label><input id="contact-name" name="name" autoComplete="name" placeholder={content.contact.namePlaceholder} required maxLength={100} /></div><div className="field"><label htmlFor="contact-email">{content.contact.emailLabel}</label><input id="contact-email" name="email" type="email" autoComplete="email" placeholder={content.contact.emailPlaceholder} required maxLength={254} /></div></div>
     <div className="field"><label htmlFor="contact-type">{content.contact.projectTypeLabel}</label><select id="contact-type" name="type" value={selectedProjectType} onChange={(event) => setSelectedProjectType(event.target.value)} required>{content.contact.projectOptions.map((option, index) => <option key={`${option}-${index}`}>{option}</option>)}</select></div>
+    <div className="field"><label htmlFor="contact-phone">Phone number (optional)</label><input id="contact-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} /></div>
     {content.contact.extraQuestions.map((question, index) => <div className="field" key={`${question.label}-${index}`}><label htmlFor={`extra-${index}`}>{question.label}{question.required ? ' *' : ''}</label>{question.type === 'select' ? <select id={`extra-${index}`} name={`extra-${index}`} required={question.required} defaultValue=""><option value="" disabled>Select an option</option>{question.options.map((option, optionIndex) => <option key={`${option}-${optionIndex}`}>{option}</option>)}</select> : question.type === 'textarea' ? <textarea id={`extra-${index}`} name={`extra-${index}`} required={question.required} maxLength={2000} rows={3} /> : <input id={`extra-${index}`} name={`extra-${index}`} type={question.type === 'email' || question.type === 'number' ? question.type : 'text'} required={question.required} maxLength={2000} />}</div>)}
     <div className="field"><label htmlFor="contact-message">{content.contact.formTitle}</label><textarea id="contact-message" name="message" placeholder={content.contact.messagePlaceholder} required minLength={10} maxLength={5000} rows={5} /></div>
-    <div className="form-footer"><button className="button button-primary" type="submit" disabled={sending}>{sending ? 'Sending…' : content.contact.submitLabel}<ArrowRight size={16} /></button><p className={`form-status ${status.kind}`} role="status" aria-live="polite">{status.message}</p></div>
+    <div className="field"><label htmlFor="contact-attachment">Image attachment (optional; JPG, PNG, WebP or GIF, max 10 MB)</label><input id="contact-attachment" name="attachment" type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={sending} onChange={handleAttachmentChange} />{attachmentLabel && <p className="upload-note">{attachmentLabel}</p>}</div>
+    <div className="form-footer"><button className="button button-primary" type="submit" disabled={sending}>{sending ? uploadProgress !== null && uploadProgress < 100 ? `Uploading image ${uploadProgress}%…` : 'Sending…' : content.contact.submitLabel}<ArrowRight size={16} /></button><p className={`form-status ${status.kind}`} role="status" aria-live="polite">{status.message}</p></div>
   </form>;
 }
 
