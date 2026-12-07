@@ -1,37 +1,43 @@
-import nodemailer, { type Transporter } from 'nodemailer';
 import type { ContactInput } from '../routes/contact.js';
 
 const contactInbox = process.env.CONTACT_EMAIL || 'info@akslet.com';
 const suggestionInbox = 'info@akslet.com';
+const resendApiUrl = 'https://api.resend.com/emails';
+const fromAddress = process.env.RESEND_FROM || 'akslet Website <info@akslet.com>';
 
-function createTransporter(): { transporter: Transporter; fromAddress: string } {
-  const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT ?? 587);
-  const username = process.env.SMTP_USER;
-  const password = process.env.SMTP_PASS;
+async function sendEmail(email: {
+  to: string;
+  replyTo?: string;
+  subject: string;
+  text: string;
+}): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) throw new Error('RESEND_API_KEY is required to send email.');
 
-  if (!host || !username || !password || !Number.isInteger(port) || port < 1) {
-    throw new Error('SMTP_HOST, SMTP_USER, SMTP_PASS and a valid SMTP_PORT are required.');
-  }
-
-  return {
-    transporter: nodemailer.createTransport({
-      host,
-      port,
-      secure: process.env.SMTP_SECURE === 'true' || port === 465,
-      auth: { user: username, pass: password },
-      connectionTimeout: 15_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 30_000,
+  const response = await fetch(resendApiUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: fromAddress,
+      to: [email.to],
+      ...(email.replyTo ? { reply_to: email.replyTo } : {}),
+      subject: email.subject,
+      text: email.text,
     }),
-    fromAddress: process.env.SMTP_FROM || username,
-  };
+    signal: AbortSignal.timeout(20_000),
+  });
+
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(`Resend email request failed with status ${response.status}: ${details}`);
+  }
 }
 
 export async function sendContactEmail(contact: ContactInput, recipient = contactInbox): Promise<void> {
-  const { transporter, fromAddress } = createTransporter();
-  await transporter.sendMail({
-    from: { name: 'akslet Website', address: fromAddress },
+  await sendEmail({
     to: recipient,
     replyTo: contact.email,
     subject: `New ${contact.type} inquiry from the akslet website`,
@@ -50,9 +56,7 @@ export async function sendContactEmail(contact: ContactInput, recipient = contac
 }
 
 export async function sendSuggestionEmail(suggestion: { name: string; email: string; message: string }): Promise<void> {
-  const { transporter, fromAddress } = createTransporter();
-  await transporter.sendMail({
-    from: { name: 'akslet Website', address: fromAddress },
+  await sendEmail({
     to: suggestionInbox,
     ...(suggestion.email ? { replyTo: suggestion.email } : {}),
     subject: 'New website suggestion for akslet',

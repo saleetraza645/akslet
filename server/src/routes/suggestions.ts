@@ -20,7 +20,7 @@ suggestionsRouter.post('/', async (request, response) => {
   try {
     await sendSuggestionEmail(parsed.data);
   } catch (error) {
-    const emailNotConfigured = error instanceof Error && error.message.startsWith('SMTP_HOST, SMTP_USER, SMTP_PASS');
+    const emailNotConfigured = error instanceof Error && error.message.startsWith('RESEND_API_KEY is required');
     if (!emailNotConfigured) console.error('Suggestion email delivery failed:', error);
     response.status(503).json({
       message: emailNotConfigured
