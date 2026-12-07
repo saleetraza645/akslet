@@ -11,11 +11,11 @@ services:
       - key: NODE_VERSION
         value: 20.19.0
       - key: CLIENT_ORIGIN
-        sync: false
+        value: https://akslet.vercel.app
       - key: ADMIN_PANEL_ORIGIN
-        sync: false
+        value: https://akslet-admin-panel.onrender.com
       - key: FRONTEND_URL
-        value: https://aksletfrontend.netlify.app
+        value: https://akslet.vercel.app
       - key: MONGODB_URI
         sync: false
       - key: ADMIN_EMAIL
@@ -25,7 +25,7 @@ services:
       - key: ADMIN_SESSION_SECRET
         generateValue: true
       - key: SMTP_HOST
-        sync: false
+        value: smtp.hostinger.com
       - key: SMTP_PORT
         value: "465"
       - key: SMTP_SECURE
@@ -35,7 +35,9 @@ services:
       - key: SMTP_PASS
         sync: false
       - key: SMTP_FROM
-        sync: false
+        value: info@akslet.com
+      - key: CONTACT_EMAIL
+        value: info@akslet.com
   - type: web
     name: akslet-admin-panel
     runtime: static

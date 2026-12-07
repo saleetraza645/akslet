@@ -106,8 +106,6 @@ export function PolicyPage({ slug }: { slug: string }) {
       <nav className="policy-nav" aria-label="Other policies">
         <Link to="/privacy-policy">Privacy</Link>
         <Link to="/terms-of-service">Terms</Link>
-        <Link to="/cookie-policy">Cookies</Link>
-        <Link to="/acceptable-use-policy">Acceptable Use</Link>
       </nav>
     </div>
   </main>;

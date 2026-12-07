@@ -5,7 +5,7 @@ import type { PolicySlug } from '../../client/src/content/policyContent';
 import { apiAssetUrl, apiUrl } from './lib/api';
 import './admin.css';
 
-const publicSiteUrl = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://aksletfrontend.netlify.app';
+const publicSiteUrl = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://akslet.vercel.app';
 const publicSiteLogoUrl = `${publicSiteUrl.replace(/\/+$/, '')}/akslet-brand-logo.png`;
 
 type EditorValue = string | number | boolean | null | EditorValue[] | { [key: string]: EditorValue };
@@ -43,14 +43,12 @@ const sections = [
   ['brand', 'Brand & Navigation'], ['hero', 'Homepage Hero'], ['technology', 'Technologies we build with'],
   ['services', 'Services'], ['industries', 'Industries'], ['projects', 'Projects'], ['howWeWork', 'How we work'], ['about', 'About'],
   ['callToAction', 'Call to action'], ['contact', 'Contact form'], ['footer', 'Footer'],
-  ['privacy-policy', 'Privacy Policy'], ['terms-of-service', 'Terms of Service'], ['cookie-policy', 'Cookie Policy'], ['acceptable-use-policy', 'Acceptable Use Policy'],
+  ['privacy-policy', 'Privacy Policy'], ['terms-of-service', 'Terms of Service'],
 ] as const;
 
 const policySectionSlugs = new Set<PolicySlug>([
   'privacy-policy',
   'terms-of-service',
-  'cookie-policy',
-  'acceptable-use-policy',
 ]);
 
 function findSearchMatches(value: EditorValue, sectionKey: string, sectionLabel: string, query: string, path: PathPart[] = [sectionKey]): SearchMatch[] {

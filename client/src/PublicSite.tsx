@@ -641,8 +641,6 @@ function SiteFooter({ content }: { content: SiteContent }) {
           <ul>
             <li><Link to="/privacy-policy">Privacy Policy</Link></li>
             <li><Link to="/terms-of-service">Terms of Service</Link></li>
-            <li><Link to="/cookie-policy">Cookie Policy</Link></li>
-            <li><Link to="/acceptable-use-policy">Acceptable Use</Link></li>
           </ul>
         </div>
       </div>

@@ -12,7 +12,5 @@ export const router = createBrowserRouter([
   { path: '/contact', element: <HomePage /> },
   { path: '/privacy-policy', element: <PolicyPage slug="privacy-policy" /> },
   { path: '/terms-of-service', element: <PolicyPage slug="terms-of-service" /> },
-  { path: '/cookie-policy', element: <PolicyPage slug="cookie-policy" /> },
-  { path: '/acceptable-use-policy', element: <PolicyPage slug="acceptable-use-policy" /> },
   { path: '*', element: <NotFoundPage /> },
 ]);
