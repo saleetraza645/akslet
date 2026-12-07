@@ -9,12 +9,12 @@ import { sendContactEmail } from '../services/contactEmail.js';
 export const contactRouter = Router();
 
 const maxImageSizeBytes = 10 * 1024 * 1024;
-const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const allowedAttachmentTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']);
 const uploadContactImage = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: maxImageSizeBytes, files: 1, fieldSize: 64 * 1024 },
   fileFilter: (_request, file, callback) => {
-    if (allowedImageTypes.has(file.mimetype)) callback(null, true);
+    if (allowedAttachmentTypes.has(file.mimetype)) callback(null, true);
     else callback(new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname));
   },
 }).single('attachment');
@@ -46,6 +46,8 @@ function hasValidImageSignature(file: Express.Multer.File): boolean {
     }
     case 'image/webp':
       return buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
+    case 'application/pdf':
+      return buffer.toString('ascii', 0, 5) === '%PDF-';
     default:
       return false;
   }
@@ -56,7 +58,7 @@ contactRouter.post('/', (request, response, next) => {
     if (error instanceof multer.MulterError) {
       const tooLarge = error.code === 'LIMIT_FILE_SIZE';
       response.status(tooLarge ? 413 : 400).json({
-        message: tooLarge ? 'Image must be 10 MB or smaller.' : 'Attach one JPG, PNG, WebP, or GIF image.',
+        message: tooLarge ? 'The attachment must be 10 MB or smaller.' : 'Attach one JPG, PNG, WebP, GIF, or PDF file.',
       });
       return;
     }
@@ -89,7 +91,7 @@ contactRouter.post('/', (request, response, next) => {
   }
 
   if (request.file && !hasValidImageSignature(request.file)) {
-    response.status(400).json({ message: 'The attachment is not a valid JPG, PNG, WebP, or GIF image.' });
+    response.status(400).json({ message: 'The attachment is not a valid JPG, PNG, WebP, GIF, or PDF file.' });
     return;
   }
 

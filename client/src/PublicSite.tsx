@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { LucideIcon } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
-import { apiAssetUrl, apiUrl, CONTACT_IMAGE_MIME_TYPES, MAX_CONTACT_IMAGE_SIZE_BYTES, SITE_URL, contactSchema, sendContactRequest } from './lib/api';
+import { apiAssetUrl, apiUrl, CONTACT_ATTACHMENT_MIME_TYPES, MAX_CONTACT_IMAGE_SIZE_BYTES, SITE_URL, contactSchema, sendContactRequest } from './lib/api';
 
 const serviceIcons: Record<string, LucideIcon> = { Code2, Smartphone, Zap, Cloud, Layers3, ArrowUpRight, Building2, Workflow, BadgeCheck, Globe };
 const socialIcons: Record<string, LucideIcon> = { Facebook, Github, Globe, Instagram, Linkedin, Youtube };
@@ -450,10 +450,10 @@ function ContactForm({ content }: { content: SiteContent }) {
       setStatus({ kind: 'error', message: 'Choose an image that is 10 MB or smaller.' });
       return;
     }
-    if (!CONTACT_IMAGE_MIME_TYPES.some((type) => type === file.type)) {
+    if (!CONTACT_ATTACHMENT_MIME_TYPES.some((type) => type === file.type)) {
       event.currentTarget.value = '';
       setAttachmentLabel('');
-      setStatus({ kind: 'error', message: 'Choose a JPG, PNG, WebP, or GIF image.' });
+      setStatus({ kind: 'error', message: 'Choose a JPG, PNG, WebP, GIF, or PDF file.' });
       return;
     }
     setAttachmentLabel(`${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`);
@@ -498,8 +498,8 @@ function ContactForm({ content }: { content: SiteContent }) {
     <div className="field"><label htmlFor="contact-phone">Phone number (optional)</label><input id="contact-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} /></div>
     {content.contact.extraQuestions.map((question, index) => <div className="field" key={`${question.label}-${index}`}><label htmlFor={`extra-${index}`}>{question.label}{question.required ? ' *' : ''}</label>{question.type === 'select' ? <select id={`extra-${index}`} name={`extra-${index}`} required={question.required} defaultValue=""><option value="" disabled>Select an option</option>{question.options.map((option, optionIndex) => <option key={`${option}-${optionIndex}`}>{option}</option>)}</select> : question.type === 'textarea' ? <textarea id={`extra-${index}`} name={`extra-${index}`} required={question.required} maxLength={2000} rows={3} /> : <input id={`extra-${index}`} name={`extra-${index}`} type={question.type === 'email' || question.type === 'number' ? question.type : 'text'} required={question.required} maxLength={2000} />}</div>)}
     <div className="field"><label htmlFor="contact-message">{content.contact.formTitle}</label><textarea id="contact-message" name="message" placeholder={content.contact.messagePlaceholder} required minLength={10} maxLength={5000} rows={5} /></div>
-    <div className="field"><label htmlFor="contact-attachment">Image attachment (optional; JPG, PNG, WebP or GIF, max 10 MB)</label><input id="contact-attachment" name="attachment" type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={sending} onChange={handleAttachmentChange} />{attachmentLabel && <p className="upload-note">{attachmentLabel}</p>}</div>
-    <div className="form-footer"><button className="button button-primary" type="submit" disabled={sending}>{sending ? uploadProgress !== null && uploadProgress < 100 ? `Uploading image ${uploadProgress}%…` : 'Sending…' : content.contact.submitLabel}<ArrowRight size={16} /></button><p className={`form-status ${status.kind}`} role="status" aria-live="polite">{status.message}</p></div>
+    <div className="field"><label htmlFor="contact-attachment">Image or PDF attachment (optional; JPG, PNG, WebP, GIF or PDF, max 10 MB)</label><input id="contact-attachment" name="attachment" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.pdf" disabled={sending} onChange={handleAttachmentChange} />{attachmentLabel && <p className="upload-note">{attachmentLabel}</p>}</div>
+    <div className="form-footer"><button className="button button-primary" type="submit" disabled={sending}>{sending ? uploadProgress !== null && uploadProgress < 100 ? `Uploading attachment ${uploadProgress}%…` : 'Sending…' : content.contact.submitLabel}<ArrowRight size={16} /></button><p className={`form-status ${status.kind}`} role="status" aria-live="polite">{status.message}</p></div>
   </form>;
 }
 

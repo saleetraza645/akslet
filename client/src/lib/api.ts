@@ -25,7 +25,7 @@ export const contactSchema = z.object({
 export type ContactInput = z.infer<typeof contactSchema>;
 
 export const MAX_CONTACT_IMAGE_SIZE_BYTES = 10 * 1024 * 1024;
-export const CONTACT_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as const;
+export const CONTACT_ATTACHMENT_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'] as const;
 const CONTACT_REQUEST_TIMEOUT_MS = 180_000;
 
 export const suggestionSchema = z.object({

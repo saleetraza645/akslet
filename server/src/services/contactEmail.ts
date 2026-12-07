@@ -31,7 +31,7 @@ async function sendEmail(email: {
       text: email.text,
       ...(email.attachment ? {
         attachments: [{
-          filename: `contact-image.${email.attachment.mimetype.split('/')[1]?.replace('jpeg', 'jpg') ?? 'img'}`,
+          filename: `contact-attachment.${email.attachment.mimetype.split('/')[1]?.replace('jpeg', 'jpg') ?? 'file'}`,
           content: email.attachment.buffer.toString('base64'),
           content_type: email.attachment.mimetype,
         }],
