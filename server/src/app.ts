@@ -1,7 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { default as helmet } from 'helmet';
+import * as helmet from 'helmet';
 import mongoose from 'mongoose';
 import { adminRouter } from './routes/admin.js';
 import { contactRouter } from './routes/contact.js';
@@ -46,7 +46,7 @@ export const app = express();
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(helmet({
+app.use(helmet.default({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
 app.use(cors({
