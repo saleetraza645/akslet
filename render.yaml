@@ -11,11 +11,11 @@ services:
       - key: NODE_VERSION
         value: 20.19.0
       - key: CLIENT_ORIGIN
-        value: https://akslet.vercel.app
+        value: https://akslet.com,https://www.akslet.com,https://akslet.vercel.app
       - key: ADMIN_PANEL_ORIGIN
         value: https://akslet-admin-panel.onrender.com
       - key: FRONTEND_URL
-        value: https://akslet.vercel.app
+        value: https://akslet.com
       - key: MONGODB_URI
         sync: false
       - key: ADMIN_EMAIL
@@ -53,4 +53,4 @@ services:
       - key: VITE_API_URL
         value: https://akslet.onrender.com
       - key: VITE_PUBLIC_SITE_URL
-        value: https://akslet.vercel.app
+        value: https://akslet.com

@@ -183,6 +183,6 @@ For questions, concerns, suspected violations, or security-related reports regar
 
 **Email:** [info@akslet.com](mailto:info@akslet.com)
 
-**Website:** [https://akslet.vercel.app/home](https://akslet.vercel.app/home)
+**Website:** [https://akslet.com](https://akslet.com)
 
 We will make reasonable efforts to review and address relevant inquiries.

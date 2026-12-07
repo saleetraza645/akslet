@@ -204,7 +204,7 @@ const BASE_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '13. Contact Us',
         paragraphs: [
-          'For privacy-related questions, requests, or concerns, contact akslet at info@akslet.com or visit https://aksletfrontend.netlify.app.',
+          'For privacy-related questions, requests, or concerns, contact akslet at info@akslet.com or visit https://akslet.com.',
         ],
       },
     ],
@@ -360,7 +360,7 @@ const BASE_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '15. Contact',
         paragraphs: [
-          'For questions regarding these Terms, contact akslet at info@akslet.com or visit https://aksletfrontend.netlify.app.',
+          'For questions regarding these Terms, contact akslet at info@akslet.com or visit https://akslet.com.',
         ],
       },
     ],
@@ -434,7 +434,7 @@ const BASE_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '8. Contact Us',
         paragraphs: [
-          'If you have questions about our cookie practices, contact akslet at info@akslet.com or visit https://aksletfrontend.netlify.app.',
+          'If you have questions about our cookie practices, contact akslet at info@akslet.com or visit https://akslet.com.',
         ],
       },
     ],
@@ -573,7 +573,7 @@ const BASE_POLICY_CONTENT: Record<PolicySlug, PolicyDocument> = {
       {
         heading: '10. Contact Us',
         paragraphs: [
-          'For questions, concerns, or reports regarding this Policy, contact akslet at info@akslet.com or visit https://aksletfrontend.netlify.app.',
+          'For questions, concerns, or reports regarding this Policy, contact akslet at info@akslet.com or visit https://akslet.com.',
         ],
       },
     ],

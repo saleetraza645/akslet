@@ -327,7 +327,7 @@ For questions, concerns, or requests relating to these Terms of Service, contact
 
 **Email:** [info@akslet.com](mailto:info@akslet.com)
 
-**Website:** [https://akslet.vercel.app/home](https://akslet.vercel.app/home)
+**Website:** [https://akslet.com](https://akslet.com)
 
 **Terms-related inquiries:** [info@akslet.com](mailto:info@akslet.com)
 

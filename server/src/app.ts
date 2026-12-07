@@ -21,7 +21,7 @@ const configuredAdminPanelOrigins = splitOrigins(process.env.ADMIN_PANEL_ORIGIN)
 const publicSiteUrl = (
   process.env.FRONTEND_URL
   ?? configuredClientOrigins[0]
-  ?? 'https://aksletfrontend.netlify.app'
+  ?? 'https://akslet.com'
 ).replace(/\/+$/, '');
 const developmentOrigins = process.env.NODE_ENV === 'production'
   ? []

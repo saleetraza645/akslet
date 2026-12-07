@@ -5,7 +5,7 @@ import type { PolicySlug } from '../../client/src/content/policyContent';
 import { apiAssetUrl, apiUrl } from './lib/api';
 import './admin.css';
 
-const publicSiteUrl = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://akslet.vercel.app';
+const publicSiteUrl = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://akslet.com';
 const publicSiteLogoUrl = `${publicSiteUrl.replace(/\/+$/, '')}/akslet-brand-logo.png`;
 
 type EditorValue = string | number | boolean | null | EditorValue[] | { [key: string]: EditorValue };
