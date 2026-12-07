@@ -547,3 +547,4 @@ html.motion-ready .reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
 		grid-row:2;
 	}
 }
+.upload-note{margin:0;color:var(--muted);font-size:.72rem}

@@ -6,7 +6,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { LucideIcon } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from './content/defaultSiteContent';
-import { apiAssetUrl, apiUrl, CONTACT_ATTACHMENT_MIME_TYPES, MAX_CONTACT_IMAGE_SIZE_BYTES, SITE_URL, contactSchema, sendContactRequest } from './lib/api';
+import { compressContactImage, formatAttachmentSize } from './lib/contactAttachment';
+import { apiAssetUrl, apiUrl, CONTACT_ATTACHMENT_MIME_TYPES, MAX_CONTACT_ATTACHMENT_SIZE_BYTES, SITE_URL, contactSchema, sendContactRequest } from './lib/api';
 
 const serviceIcons: Record<string, LucideIcon> = { Code2, Smartphone, Zap, Cloud, Layers3, ArrowUpRight, Building2, Workflow, BadgeCheck, Globe };
 const socialIcons: Record<string, LucideIcon> = { Facebook, Github, Globe, Instagram, Linkedin, Youtube };
@@ -425,6 +426,7 @@ function AnimatedSectionTitle({ label, title, text, prefix, lines }: {
 function ContactForm({ content }: { content: SiteContent }) {
   const [status, setStatus] = useState<{ kind: 'idle' | 'error' | 'success'; message: string }>({ kind: 'idle', message: '' });
   const [sending, setSending] = useState(false);
+  const [compressingImage, setCompressingImage] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [attachmentLabel, setAttachmentLabel] = useState('');
   const location = useLocation();
@@ -444,10 +446,10 @@ function ContactForm({ content }: { content: SiteContent }) {
       setAttachmentLabel('');
       return;
     }
-    if (file.size > MAX_CONTACT_IMAGE_SIZE_BYTES) {
+    if (file.size > MAX_CONTACT_ATTACHMENT_SIZE_BYTES) {
       event.currentTarget.value = '';
       setAttachmentLabel('');
-      setStatus({ kind: 'error', message: 'Choose an image that is 10 MB or smaller.' });
+      setStatus({ kind: 'error', message: 'Choose an attachment that is 10 MB or smaller.' });
       return;
     }
     if (!CONTACT_ATTACHMENT_MIME_TYPES.some((type) => type === file.type)) {
@@ -456,7 +458,7 @@ function ContactForm({ content }: { content: SiteContent }) {
       setStatus({ kind: 'error', message: 'Choose a JPG, PNG, WebP, GIF, or PDF file.' });
       return;
     }
-    setAttachmentLabel(`${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`);
+    setAttachmentLabel(`${file.name} (${formatAttachmentSize(file.size)})`);
     setStatus({ kind: 'idle', message: '' });
   }
 
@@ -466,6 +468,7 @@ function ContactForm({ content }: { content: SiteContent }) {
     const formData = new FormData(form);
     const selectedFile = formData.get('attachment');
     const attachment = selectedFile instanceof File && selectedFile.size > 0 ? selectedFile : undefined;
+    const compressibleImage = attachment?.type.startsWith('image/') && attachment.type !== 'image/gif';
     const answers: Record<string, string> = {};
     content.contact.extraQuestions.forEach((question, index) => { answers[question.label] = String(formData.get(`extra-${index}`) ?? ''); });
     const parsed = contactSchema.safeParse({
@@ -477,10 +480,19 @@ function ContactForm({ content }: { content: SiteContent }) {
       return;
     }
     setSending(true);
+    setCompressingImage(Boolean(compressibleImage));
     setUploadProgress(attachment ? 0 : null);
-    setStatus({ kind: 'idle', message: '' });
+    setStatus({ kind: 'idle', message: compressibleImage ? 'Optimizing image before upload…' : '' });
     try {
-      await sendContactRequest(parsed.data, attachment, attachment ? setUploadProgress : undefined);
+      let attachmentToSend = attachment;
+      if (attachment && compressibleImage) {
+        const result = await compressContactImage(attachment);
+        attachmentToSend = result.file;
+        setAttachmentLabel(`${attachment.name} (${formatAttachmentSize(attachment.size)}) → ${formatAttachmentSize(result.file.size)}`);
+        setStatus({ kind: 'idle', message: result.message });
+      }
+      setCompressingImage(false);
+      await sendContactRequest(parsed.data, attachmentToSend, attachmentToSend ? setUploadProgress : undefined);
       form.reset();
       setAttachmentLabel('');
       setStatus({ kind: 'success', message: 'Thanks. Your project note has been sent.' });
@@ -488,6 +500,7 @@ function ContactForm({ content }: { content: SiteContent }) {
       setStatus({ kind: 'error', message: error instanceof Error ? error.message : 'Your message could not be sent. Please try again.' });
     } finally {
       setSending(false);
+      setCompressingImage(false);
       setUploadProgress(null);
     }
   }
@@ -498,8 +511,8 @@ function ContactForm({ content }: { content: SiteContent }) {
     <div className="field"><label htmlFor="contact-phone">Phone number (optional)</label><input id="contact-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} /></div>
     {content.contact.extraQuestions.map((question, index) => <div className="field" key={`${question.label}-${index}`}><label htmlFor={`extra-${index}`}>{question.label}{question.required ? ' *' : ''}</label>{question.type === 'select' ? <select id={`extra-${index}`} name={`extra-${index}`} required={question.required} defaultValue=""><option value="" disabled>Select an option</option>{question.options.map((option, optionIndex) => <option key={`${option}-${optionIndex}`}>{option}</option>)}</select> : question.type === 'textarea' ? <textarea id={`extra-${index}`} name={`extra-${index}`} required={question.required} maxLength={2000} rows={3} /> : <input id={`extra-${index}`} name={`extra-${index}`} type={question.type === 'email' || question.type === 'number' ? question.type : 'text'} required={question.required} maxLength={2000} />}</div>)}
     <div className="field"><label htmlFor="contact-message">{content.contact.formTitle}</label><textarea id="contact-message" name="message" placeholder={content.contact.messagePlaceholder} required minLength={10} maxLength={5000} rows={5} /></div>
-    <div className="field"><label htmlFor="contact-attachment">Image or PDF attachment (optional; JPG, PNG, WebP, GIF or PDF, max 10 MB)</label><input id="contact-attachment" name="attachment" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.pdf" disabled={sending} onChange={handleAttachmentChange} />{attachmentLabel && <p className="upload-note">{attachmentLabel}</p>}</div>
-    <div className="form-footer"><button className="button button-primary" type="submit" disabled={sending}>{sending ? uploadProgress !== null && uploadProgress < 100 ? `Uploading attachment ${uploadProgress}%…` : 'Sending…' : content.contact.submitLabel}<ArrowRight size={16} /></button><p className={`form-status ${status.kind}`} role="status" aria-live="polite">{status.message}</p></div>
+    <div className="field"><label htmlFor="contact-attachment">Image or PDF attachment (optional; JPG, PNG, WebP, GIF or PDF, max 10 MB)</label><input id="contact-attachment" name="attachment" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.pdf" disabled={sending} onChange={handleAttachmentChange} /><p className="upload-note">JPG, PNG and static WebP images are optimized before upload. PDFs and animated images stay unchanged.</p>{attachmentLabel && <p className="upload-note">{attachmentLabel}</p>}</div>
+    <div className="form-footer"><button className="button button-primary" type="submit" disabled={sending}>{sending ? compressingImage ? 'Compressing image…' : uploadProgress !== null && uploadProgress < 100 ? `Uploading attachment ${uploadProgress}%…` : 'Sending…' : content.contact.submitLabel}<ArrowRight size={16} /></button><p className={`form-status ${status.kind}`} role="status" aria-live="polite">{status.message}</p></div>
   </form>;
 }
 
