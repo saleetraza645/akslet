@@ -1,7 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
-import helmet from 'helmet';
+import { default as helmet } from 'helmet';
 import mongoose from 'mongoose';
 import { adminRouter } from './routes/admin.js';
 import { contactRouter } from './routes/contact.js';
