@@ -23,6 +23,8 @@ export const contactSchema = z.object({
 
 export type ContactInput = z.infer<typeof contactSchema>;
 
+const CONTACT_REQUEST_TIMEOUT_MS = 60_000;
+
 export const suggestionSchema = z.object({
   name: z.string().trim().max(100).optional().default(''),
   email: z.string().trim().email('Please enter a valid email address.').max(254),
@@ -32,14 +34,26 @@ export const suggestionSchema = z.object({
 export type SuggestionInput = z.infer<typeof suggestionSchema>;
 
 export async function sendContactRequest(input: ContactInput): Promise<void> {
-  const response = await fetch(apiUrl('/api/contact'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-    credentials: 'include',
-  });
-  const result: { message?: string } = await response.json();
-  if (!response.ok) throw new Error(result.message ?? 'Your message could not be sent. Please try again.');
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), CONTACT_REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(apiUrl('/api/contact'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+      credentials: 'include',
+      signal: controller.signal,
+    });
+    const result: { message?: string } = await response.json();
+    if (!response.ok) throw new Error(result.message ?? 'Your message could not be sent. Please try again.');
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error('The request timed out, so we could not confirm delivery. Please email info@akslet.com before retrying.');
+    }
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
 
 export async function sendSuggestion(input: SuggestionInput): Promise<void> {

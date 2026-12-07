@@ -20,6 +20,9 @@ function createTransporter(): { transporter: Transporter; fromAddress: string } 
       port,
       secure: process.env.SMTP_SECURE === 'true' || port === 465,
       auth: { user: username, pass: password },
+      connectionTimeout: 15_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 30_000,
     }),
     fromAddress: process.env.SMTP_FROM || username,
   };
