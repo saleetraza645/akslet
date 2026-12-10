@@ -81,16 +81,19 @@ export const DEFAULT_SITE_CONTENT = {
     items: ['SaaS & technology', 'Healthcare', 'Financial services', 'E-commerce & retail', 'Education', 'Logistics & supply chain', 'Professional services'],
   },
   about: {
-    eyebrow: 'About akslet / 06',
+    eyebrow: 'About AKSLET / 06',
     title: 'A small senior team that treats your product like its own.',
     paragraphs: [
-      'akslet is a small senior software team partnering with founders and product groups to build dependable digital products. We keep scope clear, communicate directly and stay involved after launch.',
+      'AKSLET is a software studio focused on building dependable products for growing companies. We keep teams small, communication direct and scope honest, so you always know what is being built and why.',
+      'We work with founders and internal product teams, and we stay involved after launch because that is where software proves itself.',
     ],
     linkText: 'Meet your engineering partner',
     principles: [
-      { number: '01', title: 'Engineering first', description: 'Clean architecture, automated tests and clear handover keep products maintainable and reliable.' },
-      { number: '02', title: 'Design with purpose', description: 'We prioritize user needs, business goals and clarity before decoration.' },
-      { number: '03', title: 'Plain communication', description: 'Direct estimates, regular demos and one accountable team from discovery through support.' },
+      { number: '01', title: 'Engineering first', description: 'Clean architecture, automated tests and documented decisions, so the code remains easy to change.' },
+      { number: '02', title: 'Design with purpose', description: 'Every screen earns its place. We design for clarity and speed before decoration.' },
+      { number: '03', title: 'Plain communication', description: 'Regular demos, clear estimates and one point of contact from kickoff to support.' },
+      { number: '04', title: 'Built around your goals', description: 'We start with your users and business priorities, then focus effort on the outcomes that matter most.' },
+      { number: '05', title: 'Reliable after launch', description: 'Thoughtful testing, clear handover and ongoing support help your product stay dependable as it grows.' },
     ],
   },
   callToAction: {

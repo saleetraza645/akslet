@@ -563,25 +563,9 @@ function ProjectSection({ projects, skipReveal = false }: { projects: SiteConten
   </section>;
 }
 
-function compactAboutPrinciples(principles: SiteContent['about']['principles']) {
-  if (principles.length <= 3) return principles;
-
-  const groups = [
-    [principles[0], principles[4]].filter((principle): principle is SiteContent['about']['principles'][number] => Boolean(principle)),
-    [principles[1], principles[3]].filter((principle): principle is SiteContent['about']['principles'][number] => Boolean(principle)),
-    [...principles.slice(2, 3), ...principles.slice(5)],
-  ];
-  return groups.map((group, index) => ({
-    number: String(index + 1).padStart(2, '0'),
-    title: group[0].title,
-    description: group.map((principle) => principle.description).join(' '),
-  }));
-}
-
 function AboutSection({ about }: { about: SiteContent['about'] }) {
   const sectionRef = useRef<HTMLElement>(null);
   useSectionReveal(sectionRef, '.principle-reveal');
-  const principles = compactAboutPrinciples(about.principles);
 
   return <section ref={sectionRef} className="section about-section about-page-section" id="about">
     <div className="page-wrap about-layout">
@@ -592,7 +576,7 @@ function AboutSection({ about }: { about: SiteContent['about'] }) {
         <Link className="text-link" to="/contact">{about.linkText}<ArrowUpRight size={16} /></Link>
       </div>
       <div className="principles">
-        {principles.map((principle) => <article className="principle principle-reveal" key={`${principle.number}-${principle.title}`}>
+        {about.principles.map((principle) => <article className="principle principle-reveal" key={`${principle.number}-${principle.title}`}>
           <span className="principle-number">{principle.number}</span>
           <div><h3>{principle.title}</h3><p>{principle.description}</p></div>
         </article>)}
