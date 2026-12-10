@@ -12,7 +12,7 @@ export const FEATURED_TECHNOLOGIES = [
 
 export const DEFAULT_SITE_CONTENT = {
   brand: {
-    name: 'akslet',
+    name: 'AKSLET',
     email: 'info@akslet.com',
     logoUrl: '',
     navigation: [
@@ -173,6 +173,7 @@ export function normalizeSiteContent(savedValue: unknown): SiteContent {
     suggestions?: unknown;
     questions?: unknown;
   };
+  if (content.brand.name.toLowerCase() === 'akslet') content.brand.name = 'AKSLET';
   const saved = savedValue && typeof savedValue === 'object' && !Array.isArray(savedValue)
     ? savedValue as Record<string, unknown>
     : {};
