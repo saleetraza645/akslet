@@ -172,12 +172,14 @@ function SiteImageEditor({ value, onChange, label, helpText, path }: { value: st
 
 function EditorNode({ label, value, path, onChange }: { label: string; value: EditorValue; path: PathPart[]; onChange: (path: PathPart[], value: EditorValue) => void }) {
   if (Array.isArray(value)) {
-    return <section className="editor-array">
-      <div className="editor-array-head"><h3>{labelFromKey(label)}</h3><span>{value.length} {value.length === 1 ? 'item' : 'items'}</span></div>
+    const isAboutPrinciples = path.join('.') === 'about.principles';
+    return <section className={`editor-array${isAboutPrinciples ? ' editor-principles-array' : ''}`}>
+      <div className="editor-array-head"><h3>{isAboutPrinciples ? 'About principles' : labelFromKey(label)}</h3><span>{value.length} {isAboutPrinciples ? 'principles' : value.length === 1 ? 'item' : 'items'}</span></div>
+      {isAboutPrinciples && <p className="editor-principles-help">Each item is one card on the public About page. Edit its number, title, and description; use the arrows to reorder, then save your changes.</p>}
       <div className="editor-array-list">
-        {value.map((item, index) => <div className="editor-array-item" key={`${path.join('.')}-${index}`}>
+        {value.map((item, index) => <div className={`editor-array-item${isAboutPrinciples ? ' editor-principle-item' : ''}`} key={`${path.join('.')}-${index}`}>
           {typeof item === 'object' && item !== null
-            ? <EditorNode label={`${labelFromKey(label)} ${index + 1}`} value={item} path={[...path, index]} onChange={onChange} />
+            ? <EditorNode label={`${isAboutPrinciples ? 'Principle' : labelFromKey(label)} ${index + 1}`} value={item} path={[...path, index]} onChange={onChange} />
             : <input data-search-path={[...path, index].join('.')} aria-label={`${labelFromKey(label)} ${index + 1}`} value={String(item ?? '')} onChange={(event) => onChange([...path, index], event.target.value)} />}
           <div className="editor-item-actions">
             <button type="button" title="Move up" aria-label="Move up" disabled={index === 0} onClick={() => { const reordered = [...value]; [reordered[index - 1], reordered[index]] = [reordered[index], reordered[index - 1]]; onChange(path, reordered); }}><ArrowUp size={15} /></button>
@@ -186,7 +188,7 @@ function EditorNode({ label, value, path, onChange }: { label: string; value: Ed
           </div>
         </div>)}
       </div>
-      <button className="editor-add-button" type="button" onClick={() => onChange(path, [...value, blankItem(path)])}><Plus size={15} />Add {itemNoun(path)}</button>
+      <button className="editor-add-button" type="button" onClick={() => onChange(path, [...value, blankItem(path)])}><Plus size={15} />Add {isAboutPrinciples ? 'principle' : itemNoun(path)}</button>
     </section>;
   }
 

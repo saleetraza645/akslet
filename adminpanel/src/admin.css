@@ -34,6 +34,10 @@
 
 .admin-global-search,.admin-section-search{position:relative;display:flex;min-width:0;align-items:center;gap:10px;border:1px solid #dfe6eb;border-radius:8px;background:#f8fafb;color:#748296;transition:border-color .18s,box-shadow .18s}
 .admin-global-search:focus-within,.admin-section-search:focus-within{border-color:#13a3ad;box-shadow:0 0 0 3px rgba(19,163,173,.1)}
+.editor-principles-help{margin:0 0 12px;color:#718096;font-size:.73rem;line-height:1.55}
+.editor-principles-array>.editor-array-list{gap:12px}
+.editor-principle-item{border-color:#dbe7e9;background:#f8fbfc}
+.editor-principle-item>.editor-object{border-color:#d7e6e9}
 .admin-global-search{flex:1 1 300px;max-width:390px;padding:0 10px}
 .admin-global-search>svg,.admin-section-search>svg{flex:none;color:#718096}
 .admin-global-search input,.admin-section-search input{width:100%;min-width:0;height:40px;border:0;outline:0;background:transparent;color:#1b2735;font:500 .78rem 'Manrope',sans-serif}
