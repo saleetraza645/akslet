@@ -313,8 +313,6 @@ function ServicesSection({ services }: { services: SiteContent['services'] }) {
     }
   }, {
     scope: sectionRef,
-    dependencies: [services],
-    revertOnUpdate: true,
   });
 
   return <section ref={sectionRef} className="section services-section" id="services"><div className="page-wrap">
@@ -339,7 +337,6 @@ type SectionRevealIntro = {
 function useSectionReveal(
   sectionRef: RefObject<HTMLElement | null>,
   cardSelector: string,
-  dependencies: unknown[],
   introSelectors?: SectionRevealIntro,
   cardDelay = 0,
   skipReveal = false,
@@ -404,8 +401,6 @@ function useSectionReveal(
     }
   }, {
     scope: sectionRef,
-    dependencies,
-    revertOnUpdate: true,
   });
 }
 
@@ -538,7 +533,7 @@ function ProjectSection({ projects, skipReveal = false }: { projects: SiteConten
   const titleLines = projects.title === 'Products shaped around real operations.'
     ? ['Products shaped around real', 'operations.']
     : [projects.title];
-  useSectionReveal(sectionRef, '.project-reveal', [projects], {
+  useSectionReveal(sectionRef, '.project-reveal', {
     eyebrow: '.work-eyebrow',
     heading: '.section-title-line-inner',
     description: '.work-description',
@@ -585,7 +580,7 @@ function compactAboutPrinciples(principles: SiteContent['about']['principles']) 
 
 function AboutSection({ about }: { about: SiteContent['about'] }) {
   const sectionRef = useRef<HTMLElement>(null);
-  useSectionReveal(sectionRef, '.principle-reveal', [about.principles]);
+  useSectionReveal(sectionRef, '.principle-reveal');
   const principles = compactAboutPrinciples(about.principles);
 
   return <section ref={sectionRef} className="section about-section about-page-section" id="about">
@@ -611,7 +606,7 @@ function ContactSection({ content }: { content: SiteContent }) {
   const titleLines = content.contact.title === 'Start the conversation.'
     ? ['Start the', 'conversation.']
     : [content.contact.title];
-  useSectionReveal(sectionRef, '.contact-reveal', [content.contact, content.brand.email], {
+  useSectionReveal(sectionRef, '.contact-reveal', {
     eyebrow: '.contact-eyebrow',
     heading: '.section-title-line-inner',
     description: '.contact-description',
@@ -651,7 +646,7 @@ function useSiteContent(): SiteContent {
 
 function SiteFooter({ content }: { content: SiteContent }) {
   const footerRef = useRef<HTMLElement>(null);
-  useSectionReveal(footerRef, '.footer-reveal', [content.footer, content.brand], undefined, 0.05);
+  useSectionReveal(footerRef, '.footer-reveal', undefined, 0.05);
 
   return <footer ref={footerRef} className="site-footer">
     <div className="page-wrap">
